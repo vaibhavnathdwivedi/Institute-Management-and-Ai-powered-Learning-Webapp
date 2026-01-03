@@ -1,0 +1,6 @@
+name,email,phoneno,gender,standard,teacher_email,dob
+John Doe,john.doe@example.com,9876543210,m,10,mayank135@gmail.com,2010-05-15
+Jane Smith,jane.smith@example.com,9876543211,f,10,mayank135@gmail.com,2010-07-22
+Raj Patel,raj.patel@example.com,9876543212,m,9,mayank135@gmail.com,2011-03-10
+Priya Sharma,priya.sharma@example.com,9876543213,f,11,mayank135@gmail.com,2009-11-30
+Amit Kumar,amit.kumar@example.com,9876543214,m,10,mayank135@gmail.com,2010-01-20

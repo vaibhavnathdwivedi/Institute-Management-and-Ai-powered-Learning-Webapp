@@ -1,0 +1,210 @@
+{% extends "schools/base.html" %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/assessment/preview.css' %}">
+{% endblock style %}
+
+{% block sidebarButtons %}
+	<div class="sidebar-button sb-forum" data-target="section-forum">Q&A Forum</div>
+	<div class="sidebar-button" data-target="section-make-assessment">Generate Assessment</div>
+	<div class="sidebar-button" data-target="section-make-competition-assessment">Generate Competition Assessment</div>
+	<div class="sidebar-button" data-target="section-create-assessment">Create Assessment</div>
+    <div class="sidebar-button sb-assessment" data-target="section-assessment">Assessments</div>
+	<div class="sidebar-button sb-assessment-comp" data-target="section-assessment-comp">Competition</div>
+	<div class="sidebar-button sb-events" data-target="section-events">Events</div>
+    <div class="sidebar-button sb-attendance" data-target="section-attendance">Attendance</div>
+    <div class="sidebar-button sb-practice-hub" data-target="section-practice-hub">Practice Sessions</div>
+{% endblock sidebarButtons %}
+
+{% block content %}
+
+<div class="content-section section-forum">
+	<div class="content-section-title">Q&A Forum</div>
+	<div class="forum-links">
+		<a href="{% url 'forum_home' %}" class="btn btn-primary">Go to Forum</a>
+	</div>
+	<div class="forum-info">
+		<p>Ask questions, get answers from teachers, and help your classmates by upvoting helpful responses.</p>
+	</div>
+</div>
+
+<div class="content-section section-make-assessment">
+	<div class="content-section-title">Generate Assessment</div>
+	<form method="post">
+		{% csrf_token %}
+		<input type="text" name="assessment_name" placeholder="Assessment Name" />
+		<textarea name="description" placeholder="( Subject / chapter name / Board)"></textarea>
+		<div class="input-date">
+			<label>Due Date:</label>
+			<input type="date" name="due_date" />
+		</div>
+		<input type="number" name="max_time" placeholder="Max Time (minutes)" min="45" step="30"/>
+		<select name="question_types">
+			<option value="">Select Question Type</option>
+			<option value="MCQ">MCQ</option>
+			<option value="Written">Written</option>
+			<option value="Mix">Mix</option>
+		</select>
+		<select name="difficulty">
+			<option value="">Select Difficulty</option>
+			<option value="expert">Expert</option>
+			<option value="hard">Hard</option>
+			<option value="moderate">Moderate</option>
+			<option value="easy">Easy</option>
+		</select>
+		<input type="number" name="num_questions" placeholder="Number of Questions (max:30)" min="1" max="30"/>
+		<div class="preview">
+			<div class="assessment-container">
+				<div class="assessment-info">
+				</div>
+				
+				<div id="questions-container">
+					<!-- Questions will be populated here -->
+				</div>
+			</div>
+		</div>
+		<div class="form-actions">
+			<button type="submit" class="generate-assessment-button">Generate</button>
+			<button class="confirm-assessment-button">Confirm</button>
+		</div>
+	</form>
+</div>
+
+<div class="content-section section-make-competition-assessment">
+	<div class="content-section-title">Generate Competition Assessment</div>
+	<form method="post">
+		{% csrf_token %}
+		<input type="text" name="assessment_name" placeholder="Assessment Name" />
+		<select name="competition_type">
+			<option value="">Select Competition Type</option>
+			<option value="CUET">CUET</option>
+			<option value="JEE_MAINS">JEE Mains</option>
+			<option value="JEE_ADVANCE">JEE Advance</option>
+			<option value="NEET">NEET</option>
+			<option value="NDA">NDA</option>
+			<option value="CLAT">CLAT</option>
+			<option value="OLYMPIAD">Olympiad</option>
+			<option value="CA">CA</option>
+			<option value="CSEET">CSEET</option>
+		</select>
+		<input type="text" name="subject" placeholder="Subject" />
+		<div class="input-radio">
+			<label style="min-width: 150px;">Full Syllabus:</label>
+			Yes<input type="radio" name="fullSyllabus" value="y" />No<input type="radio" name="fullSyllabus"
+				value="n" checked />
+		</div>
+		<input type="text" name="topic" placeholder="Topic" />
+		<div class="input-date">
+			<label>Due Date:</label>
+			<input type="date" name="due_date" />
+		</div>
+		<input type="number" name="max_time" placeholder="Max Time (minutes)" min="45" step="30"/>
+		<select name="question_types">
+			<option value="">Select Question Type</option>
+			<option value="MCQ">MCQ</option>
+			<option value="Written">Written</option>
+			<option value="Mix">Mix</option>
+		</select>
+		<select name="difficulty">
+			<option value="">Select Difficulty</option>
+			<option value="expert">Expert</option>
+			<option value="hard">Hard</option>
+			<option value="moderate">Moderate</option>
+			<option value="easy">Easy</option>
+		</select>
+		<input type="number" name="num_questions" placeholder="Number of Questions (max:30)" min="1" max="30"/>
+		<div class="preview">
+			<div class="assessment-container-comp">
+				<div class="assessment-info assessment-info-comp">
+				</div>
+				
+				<div id="questions-container-comp">
+					<!-- Questions will be populated here -->
+				</div>
+			</div>
+		</div>
+		<div class="form-actions">
+			<button type="submit" class="generate-assessment-button-comp">Generate</button>
+			<button class="confirm-assessment-button-comp">Confirm</button>
+		</div>
+	</form>
+</div>
+
+<div class="content-section section-create-assessment">
+	<div class="content-section-title">Create Assessment</div>
+	<form method="post">
+		{% csrf_token %}
+		<input type="text" name="assessment_name" placeholder="Assessment Name" />
+		<textarea name="description" placeholder="( Subject / chapter name / Board)"></textarea>
+		<div class="input-date">
+			<label>Due Date:</label>
+			<input type="date" name="due_date" />
+		</div>
+		<input type="number" name="max_time" placeholder="Max Time (minutes)" min="45" step="30"/>
+		<button type="submit" class="create-assessment-button">Create</button>
+		<div class="preview">
+			<div class="assessment-container">
+				<div id="questions-container-create">
+					<!-- Questions will be populated here -->
+				</div>
+			</div>
+		</div>
+		<button class="confirm-create-assessment-button">Confirm</button>
+	</form>
+</div>
+
+<div class="content-section section-assessment">
+	<div class="content-section-title">Assessments</div>
+	<div class="see-assessment-container">
+
+    </div>
+    <div id="preview-assessment">
+
+    </div>
+    <div class="assessment-result">
+    </div>
+</div>
+
+<div class="content-section section-assessment-comp">
+	<div class="content-section-title">Competition Assessments</div>
+	<div class="see-assessment-container">
+
+    </div>
+    <div id="preview-assessment-comp" class="preview-assessment-comp">
+
+    </div>
+    <div class="assessment-result">
+    </div>
+</div>
+
+<div class="content-section section-events">
+	<div class="content-section-title">Events</div>
+	<div class="see-events-container">
+
+	</div>
+</div>
+
+<div class="content-section section-attendance">
+	<div class="content-section-title">Attendance</div>
+	<form>
+		{% csrf_token %}
+	</form>
+</div>
+
+<div class="content-section section-practice-hub">
+	<div class="content-section-title">Practice Sessions</div>
+	<div class="practice-hub-links">
+		<a href="{% url 'practicehub:assessment_selection' %}" class="btn btn-primary">Start Practice Session</a>
+		<a href="{% url 'practicehub:class_analytics' %}" class="btn btn-success">Class Analytics</a>
+		<a href="{% url 'practicehub:manage_questions' %}" class="btn btn-warning">Browse Questions</a>
+	</div>
+	<div class="practice-hub-info">
+		<p>Take practice sessions, view analytics, and browse available questions.</p>
+	</div>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/schools/dash-special-student.js' %}"></script>
+{% endblock %}

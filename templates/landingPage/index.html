@@ -1,0 +1,671 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="THT Learnify - AI-powered learning, progress tracking, and tutor collaboration platform by The Home Tuitions.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/theme-v2.css' %}?v=20251015">
+    <link rel="stylesheet" href="{% static 'css/landingPage/main.css' %}?v=20251015">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <title>THT Learnify - AI-Powered Learning Platform</title>
+</head>
+<body class="landing dark-theme">
+    <div class="background-scene" aria-hidden="true">
+        <canvas id="background-canvas"></canvas>
+        <div class="background-gradient"></div>
+        <div class="background-glow background-glow--one"></div>
+        <div class="background-glow background-glow--two"></div>
+    </div>
+
+    <div class="page-shell">
+        <header class="nav-shell">
+            <div class="brand">
+                <span class="brand-mark">THT Learnify</span>
+                <span class="brand-sub">The Home Tuitions</span>
+            </div>
+            <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links">
+                <span class="nav-toggle-label">Menu</span>
+                <span class="nav-toggle-icon">
+                    <i class="fa-solid fa-bars"></i>
+                </span>
+            </button>
+            <nav id="nav-links" class="nav-links">
+                <a href="#hero">Home</a>
+                <a href="#features">Features</a>
+                <a href="#trust">Why Choose Us</a>
+                <a href="#mission">Mission</a>
+                <a href="#contact">Contact</a>
+                <a class="nav-cta" href="/accounts/login">Login</a>
+            </nav>
+        </header>
+
+        <main>
+            <section class="hero" id="hero">
+                <div class="hero-content">
+                    <p class="hero-tag" data-split>THE HOME TUITIONS - Learn &amp; Earn</p>
+                    <div class="hero-slider" data-slider>
+                        <article class="hero-slide is-active">
+                            <h1>AI-powered learning, crafted for families.</h1>
+                            <p>THT Learnify brings daily visibility for parents, personalised practice for learners, and effortless updates for tutors, together in one intelligent space.</p>
+                        </article>
+                        <article class="hero-slide">
+                            <h1>Daily progress you can feel.</h1>
+                            <p>Follow every subject with adaptive reports, instant notifications, and lesson insights delivered straight to your phone.</p>
+                        </article>
+                        <article class="hero-slide">
+                            <h1>Assess, compete, and grow together.</h1>
+                            <p>AI smart assessments, competition hubs, and gamified journeys keep students motivated while tutors coach smarter.</p>
+                        </article>
+                    </div>
+                    <div class="hero-cta">
+                        <a class="btn btn-primary" href="https://wa.me/916387488141" target="_blank" rel="noopener">WhatsApp 6387 488 141</a>
+                        <a class="btn btn-ghost" href="#contact">Book a Demo</a>
+                    </div>
+                    <div class="hero-meta">
+                        <div>Parents / Students / Tutors</div>
+                        <div class="dot-separator"></div>
+                        <div>Lucknow / Pan India</div>
+                    </div>
+                    <div class="hero-highlights">
+                        <div class="hero-highlight">
+                            <span class="hero-highlight-title">Smart Dashboards</span>
+                            <p>Track every lesson, assignment, and goal with AI summarised clarity.</p>
+                        </div>
+                        <div class="hero-highlight">
+                            <span class="hero-highlight-title">Competition Hub</span>
+                            <p>Launch daily sprints and league boards that nudge healthy motivation.</p>
+                        </div>
+                        <div class="hero-highlight">
+                            <span class="hero-highlight-title">Tutor Connect</span>
+                            <p>WhatsApp-integrated scheduling and instant lesson feedback sharing.</p>
+                        </div>
+                    </div>
+                    <div class="slider-dots" data-slider-dots>
+                        <button aria-label="Slide 1" class="is-active"></button>
+                        <button aria-label="Slide 2"></button>
+                        <button aria-label="Slide 3"></button>
+                    </div>
+                </div>
+                <div class="hero-visual">
+                    <div class="hero-visual-inner">
+                        <img src="{% static 'images/home/1.png' %}" alt="Student learning at desk" class="hero-visual-image">
+                        <div class="hero-visual-ring hero-visual-ring--one"></div>
+                        <div class="hero-visual-ring hero-visual-ring--two"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section class="features" id="features">
+                <div class="section-heading">
+                    <p class="eyebrow" data-split>Key Features</p>
+                    <h2>Every stakeholder stays in sync.</h2>
+                </div>
+                <div class="feature-grid">
+                    <article class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-chart-line"></i></div>
+                        <h3>Daily Progress Reports</h3>
+                        <p>Parents receive subject-wise updates, milestones, and tutor notes every day.</p>
+                    </article>
+                    <article class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-brain"></i></div>
+                        <h3>Smart Assessments</h3>
+                        <p>AI-curated tests bring instant scoring, personalised feedback, and growth plans.</p>
+                    </article>
+                    <article class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-trophy"></i></div>
+                        <h3>Competition Hub</h3>
+                        <p>Challenge-based practice rooms turn revision into exhilarating matchups.</p>
+                    </article>
+                    <article class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-user-group"></i></div>
+                        <h3>Tutor Connect</h3>
+                        <p>Instant scheduling, WhatsApp integration, and a unified space for updates.</p>
+                    </article>
+                    <article class="feature-card">
+                        <div class="feature-icon"><i class="fa-solid fa-gamepad"></i></div>
+                        <h3>Gamified Learning</h3>
+                        <p>Badges, leaderboards, and smart nudges keep learners motivated every day.</p>
+                    </article>
+                </div>
+            </section>
+
+            <section class="trust" id="trust">
+                <div class="trust-shell">
+                    <div class="section-heading">
+                        <p class="eyebrow" data-split>Why Choose THT Learnify</p>
+                        <h2>Trusted network. Transparent progress. Tangible results.</h2>
+                    </div>
+                    <div class="trust-grid">
+                        <div class="trust-card">
+                            <span class="trust-value">30,000+</span>
+                            <p>Verified tutors across Lucknow and India.</p>
+                        </div>
+                        <div class="trust-card">
+                            <span class="trust-value">5,000+</span>
+                            <p>Parents already tracking success with Learnify.</p>
+                        </div>
+                        <div class="trust-card">
+                            <span class="trust-value">10+</span>
+                            <p>Years of The Home Tuitions expertise in every interaction.</p>
+                        </div>
+                        <div class="trust-card">
+                            <span class="trust-value">100%</span>
+                            <p>Demo classes before commitment for assured alignment.</p>
+                        </div>
+                    </div>
+                    <div class="trust-note">
+                        THT Learnify is the official learning and progress-tracking app by The Home Tuitions, Lucknow's most trusted tutoring network. Parents, students, and tutors finally share the same live dashboard.
+                    </div>
+                </div>
+            </section>
+
+            <section class="mission" id="mission">
+                <div class="mission-shell">
+                    <div class="mission-intro">
+                        <h2 data-split>Education at your fingertips.</h2>
+                        <p>We created Learnify to give parents, students, and tutors a smart digital platform where every action is transparent, personalised, and result-driven.</p>
+                    </div>
+                    <div class="mission-content">
+                        <div class="mission-card">
+                            <h3>For Parents</h3>
+                            <p>Track daily reports, celebrate growth, and understand exactly where support is needed.</p>
+                        </div>
+                        <div class="mission-card">
+                            <h3>For Students</h3>
+                            <p>Learn in a gamified, immersive environment with adaptive goals, competition sprints, and motivating rewards.</p>
+                        </div>
+                        <div class="mission-card">
+                            <h3>For Tutors</h3>
+                            <p>Share updates, assessments, and mentorship moments seamlessly while Learnify handles analytics.</p>
+                        </div>
+                    </div>
+                    <blockquote class="mission-quote">
+                        &quot;Our mission is simple: To make every child's educational journey transparent, personalized, and result-driven.&quot;
+                    </blockquote>
+                </div>
+            </section>
+
+            <section class="experience">
+                <div class="section-heading">
+                    <p class="eyebrow" data-split>How Learnify Feels</p>
+                    <h2>Slide through the everyday momentum.</h2>
+                </div>
+                <div class="experience-slider" data-experience>
+                    <div class="experience-track">
+                        <article class="experience-slide is-active">
+                            <h3>Morning Kick-off</h3>
+                            <p>Daily insight mailers arrive for parents with subject focus, tutor notes, and the day's strategy.</p>
+                        </article>
+                        <article class="experience-slide">
+                            <h3>Smart Practice Sprint</h3>
+                            <p>Students dive into AI-powered challenges, unlock badges, and climb competition leaderboards.</p>
+                        </article>
+                        <article class="experience-slide">
+                            <h3>Evening Reflection</h3>
+                            <p>Tutors log feedback, parents review results, and everyone resets goals for the next session.</p>
+                        </article>
+                    </div>
+                    <div class="experience-controls">
+                        <button class="prev" aria-label="Previous slide"><i class="fa-solid fa-arrow-left"></i></button>
+                        <button class="next" aria-label="Next slide"><i class="fa-solid fa-arrow-right"></i></button>
+                    </div>
+                </div>
+            </section>
+
+            <section class="contact" id="contact">
+                <div class="contact-shell">
+                    <div class="contact-info">
+                        <h2 data-split>Let's build smarter study routines together.</h2>
+                        <p>Phone / WhatsApp: <a href="tel:+916387488141">6387 488 141</a></p>
+                        <p>Email: <a href="mailto:vediq.educations@gmail.com">vediq.educations@gmail.com</a></p>
+                        <p>Address: Verma Complex 1st floor, A-mart Chauraha, near Bal Nikunj School, Madiyaon, Lucknow, U.P. - 226021</p>
+                        <div class="contact-actions">
+                            <a class="btn btn-primary" href="https://wa.me/916387488141" target="_blank" rel="noopener">Chat on WhatsApp</a>
+                            <a class="btn btn-outline" href="mailto:vediq.educations@gmail.com">Email Us</a>
+                            <a class="btn btn-ghost" href="tel:+916387488141">Call Now</a>
+                        </div>
+                    </div>
+                    <div class="contact-links">
+                        <h3>Useful Links</h3>
+                        <ul>
+                            <li><a href="#gallery">Gallery</a></li>
+                            <li><a href="#contact">Contact Us</a></li>
+                            <li><a href="#join-tutor">Join as a Tutor</a></li>
+                            <li><a href="#get-tutor">Get a Home Tutor</a></li>
+                        </ul>
+                        <div class="brand-line">THT Learnify - Powered by The Home Tuitions - Learn &amp; Earn</div>
+                    </div>
+                </div>
+                <div class="contact-panels">
+                    <article class="contact-panel" id="gallery">
+                        <h4>Gallery</h4>
+                        <p>Peek into classrooms, competitions, and real learning moments curated by our tutors.</p>
+                        <a class="panel-link" href="/gallery">Explore Visual Stories</a>
+                    </article>
+                    <article class="contact-panel" id="join-tutor">
+                        <h4>Join as a Tutor</h4>
+                        <p>Be part of a 30,000+ strong tutor network and elevate learning experiences.</p>
+                        <a class="panel-link" href="/tutor/apply">Apply to Teach</a>
+                    </article>
+                    <article class="contact-panel" id="get-tutor">
+                        <h4>Get a Home Tutor</h4>
+                        <p>Find the perfect match for CBSE, ICSE, UP Board, and international curricula.</p>
+                        <a class="panel-link" href="/get-a-tutor">Request a Tutor</a>
+                    </article>
+                </div>
+            </section>
+        </main>
+
+        <footer class="footer">
+            <div class="footer-shell">
+                <div class="footer-logo">THT Learnify</div>
+                <div class="footer-meta">
+                    <span>&copy; {% now "Y" %} THT Learnify. All rights reserved.</span>
+                    <span>Made for CBSE / ICSE / UP Board / International Curricula.</span>
+                </div>
+            </div>
+        </footer>
+    </div>
+
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r156/three.min.js" integrity="sha512-wVYyqnAUt/OqVxoDO0yG653yQalsM6p5Xzy4vXe1cMCxe4ghd0iFljwPbjW3iPLi8fupjWeEOlMCjHW8ZUscpQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const body = document.body;
+            const navToggle = document.querySelector('.nav-toggle');
+            const navLinks = document.querySelector('.nav-links');
+
+            if (navToggle && navLinks) {
+                navToggle.addEventListener('click', () => {
+                    const expanded = navToggle.getAttribute('aria-expanded') === 'true';
+                    navToggle.setAttribute('aria-expanded', String(!expanded));
+                    navLinks.classList.toggle('is-open');
+                    body.classList.toggle('no-scroll', !expanded);
+                });
+
+                navLinks.querySelectorAll('a').forEach(link => {
+                    link.addEventListener('click', () => {
+                        navLinks.classList.remove('is-open');
+                        navToggle.setAttribute('aria-expanded', 'false');
+                        body.classList.remove('no-scroll');
+                    });
+                });
+            }
+
+            const slider = document.querySelector('[data-slider]');
+            const dotsWrapper = document.querySelector('[data-slider-dots]');
+            const slides = slider ? slider.querySelectorAll('.hero-slide') : [];
+            const dots = dotsWrapper ? dotsWrapper.querySelectorAll('button') : [];
+            let currentSlide = 0;
+            let slideIntervalId = null;
+
+            const activateSlide = (index) => {
+                if (!slides.length) return;
+                slides.forEach((slide, idx) => {
+                    slide.classList.toggle('is-active', idx === index);
+                });
+                dots.forEach((dot, idx) => {
+                    dot.classList.toggle('is-active', idx === index);
+                    dot.setAttribute('aria-pressed', idx === index ? 'true' : 'false');
+                });
+                currentSlide = index;
+            };
+
+            const startSlider = () => {
+                if (slideIntervalId) clearInterval(slideIntervalId);
+                slideIntervalId = setInterval(() => {
+                    const next = (currentSlide + 1) % slides.length;
+                    activateSlide(next);
+                }, 7000);
+            };
+
+            if (slides.length) {
+                startSlider();
+                slider.addEventListener('mouseenter', () => clearInterval(slideIntervalId));
+                slider.addEventListener('mouseleave', startSlider);
+            }
+
+            dots.forEach((dot, idx) => {
+                dot.addEventListener('click', () => {
+                    activateSlide(idx);
+                    startSlider();
+                });
+            });
+
+            const createSplit = (element) => {
+                const text = element.textContent.trim().replace(/\s+/g, ' ');
+                element.innerHTML = '';
+                [...text].forEach((char, index) => {
+                    const span = document.createElement('span');
+                    span.className = 'split-char';
+                    span.style.setProperty('--char-index', index);
+                    span.textContent = char === ' ' ? '\u00A0' : char;
+                    element.appendChild(span);
+                });
+            };
+
+            const splitElements = document.querySelectorAll('[data-split]');
+            const splitObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.5 });
+
+            splitElements.forEach(element => {
+                createSplit(element);
+                splitObserver.observe(element);
+            });
+
+            const experience = document.querySelector('[data-experience]');
+            if (experience) {
+                const track = experience.querySelector('.experience-track');
+                const expSlides = experience.querySelectorAll('.experience-slide');
+                const prevBtn = experience.querySelector('.prev');
+                const nextBtn = experience.querySelector('.next');
+                let expIndex = 0;
+                let expIntervalId = null;
+
+                const updateExperience = (index) => {
+                    expSlides.forEach((slide, idx) => {
+                        slide.classList.toggle('is-active', idx === index);
+                    });
+                    track.style.transform = `translateX(-${index * 100}%)`;
+                    expIndex = index;
+                };
+
+                const startExperienceAutoPlay = () => {
+                    if (expIntervalId) clearInterval(expIntervalId);
+                    expIntervalId = setInterval(() => {
+                        const next = (expIndex + 1) % expSlides.length;
+                        updateExperience(next);
+                    }, 8000);
+                };
+
+                prevBtn.addEventListener('click', () => {
+                    const next = (expIndex - 1 + expSlides.length) % expSlides.length;
+                    updateExperience(next);
+                    startExperienceAutoPlay();
+                });
+
+                nextBtn.addEventListener('click', () => {
+                    const next = (expIndex + 1) % expSlides.length;
+                    updateExperience(next);
+                    startExperienceAutoPlay();
+                });
+
+                experience.addEventListener('mouseenter', () => clearInterval(expIntervalId));
+                experience.addEventListener('mouseleave', startExperienceAutoPlay);
+                startExperienceAutoPlay();
+            }
+
+            const featureCards = document.querySelectorAll('.feature-card, .trust-card, .mission-card, .contact-panel, .hero-highlight');
+            const cardObserver = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        cardObserver.unobserve(entry.target);
+                    }
+                });
+            }, { threshold: 0.3, rootMargin: '0px 0px -10% 0px' });
+
+            featureCards.forEach(card => cardObserver.observe(card));
+
+            const canvas = document.getElementById('background-canvas');
+            if (canvas && window.THREE) {
+                try {
+                    const renderer = new THREE.WebGLRenderer({
+                        canvas,
+                        antialias: true,
+                        alpha: true
+                    });
+                    const scene = new THREE.Scene();
+                    const camera = new THREE.PerspectiveCamera(55, window.innerWidth / window.innerHeight, 0.1, 100);
+                    camera.position.set(0, 0, 28);
+
+                    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+                    renderer.setClearColor(0x000000, 0);
+
+                    const ambientLight = new THREE.AmbientLight(0x808bff, 0.8);
+                    scene.add(ambientLight);
+
+                    const sceneGroup = new THREE.Group();
+                    scene.add(sceneGroup);
+
+                    const hemisphereLight = new THREE.HemisphereLight(0x7c83ff, 0x050614, 0.55);
+                    scene.add(hemisphereLight);
+
+                    const pointLightA = new THREE.PointLight(0x8b5cf6, 1.25, 180);
+                    pointLightA.position.set(-14, 18, 26);
+                    scene.add(pointLightA);
+
+                    const pointLightB = new THREE.PointLight(0x22d3ee, 0.9, 150);
+                    pointLightB.position.set(18, -6, 18);
+                    scene.add(pointLightB);
+
+                    const rimLight = new THREE.DirectionalLight(0xffffff, 0.32);
+                    rimLight.position.set(6, 12, 18);
+                    scene.add(rimLight);
+
+                    const floatingGroup = new THREE.Group();
+                    floatingGroup.position.set(0, -2, -6);
+                    const floatingMeshes = [];
+                    const palette = [0x6366f1, 0x38bdf8, 0x22d3ee, 0xf472b6];
+
+                    for (let i = 0; i < 22; i++) {
+                        const size = 1.6 + Math.random() * 1.6;
+                        const geometry = new THREE.IcosahedronGeometry(size, 2);
+                        const material = new THREE.MeshStandardMaterial({
+                            color: palette[i % palette.length],
+                            metalness: 0.4,
+                            roughness: 0.32,
+                            emissive: palette[i % palette.length],
+                            emissiveIntensity: 0.38,
+                            transparent: true,
+                            opacity: 0.88
+                        });
+                        const mesh = new THREE.Mesh(geometry, material);
+                        mesh.position.set(
+                            (Math.random() - 0.5) * 34,
+                            (Math.random() - 0.5) * 18,
+                            (Math.random() - 0.5) * 18
+                        );
+                        mesh.userData = {
+                            rotateX: 0.002 + Math.random() * 0.0035,
+                            rotateY: 0.002 + Math.random() * 0.0035,
+                            floatOffset: Math.random() * Math.PI * 2,
+                            floatSpeed: 0.45 + Math.random() * 0.9,
+                            baseY: mesh.position.y
+                        };
+                        floatingGroup.add(mesh);
+                        floatingMeshes.push(mesh);
+                    }
+
+                    sceneGroup.add(floatingGroup);
+
+                    const coreGeometry = new THREE.TorusKnotGeometry(5.6, 1.25, 256, 36);
+                    const coreMaterial = new THREE.MeshStandardMaterial({
+                        color: 0x6366f1,
+                        metalness: 0.65,
+                        roughness: 0.22,
+                        emissive: 0x4053ff,
+                        emissiveIntensity: 0.6,
+                        transparent: true,
+                        opacity: 0.8
+                    });
+                    const coreMesh = new THREE.Mesh(coreGeometry, coreMaterial);
+                    coreMesh.position.set(0, 0, -4);
+                    sceneGroup.add(coreMesh);
+
+                    const haloGeometry = new THREE.TorusGeometry(9, 0.12, 48, 320);
+                    const haloMaterial = new THREE.MeshBasicMaterial({
+                        color: 0x22d3ee,
+                        transparent: true,
+                        opacity: 0.32
+                    });
+                    const haloMesh = new THREE.Mesh(haloGeometry, haloMaterial);
+                    haloMesh.rotation.x = Math.PI / 3;
+                    sceneGroup.add(haloMesh);
+
+                    const waveGeometry = new THREE.PlaneGeometry(120, 90, 60, 40);
+                    waveGeometry.rotateX(-Math.PI / 2.6);
+                    const waveMaterial = new THREE.MeshStandardMaterial({
+                        color: 0x111b45,
+                        metalness: 0.55,
+                        roughness: 0.45,
+                        transparent: true,
+                        opacity: 0.55,
+                        emissive: 0x1d4ed8,
+                        emissiveIntensity: 0.15
+                    });
+                    const waveMesh = new THREE.Mesh(waveGeometry, waveMaterial);
+                    waveMesh.position.set(0, -16, -18);
+                    sceneGroup.add(waveMesh);
+                    const wavePositions = waveGeometry.attributes.position;
+                    const waveBase = Float32Array.from(wavePositions.array);
+
+                    const orbitGroup = new THREE.Group();
+                    sceneGroup.add(orbitGroup);
+                    const orbitLines = [];
+                    const orbitColors = [0x4338ca, 0x2563eb, 0x38bdf8];
+                    for (let i = 0; i < 3; i++) {
+                        const radiusX = 16 + i * 4;
+                        const radiusZ = 10 + i * 3;
+                        const ellipse = new THREE.EllipseCurve(0, 0, radiusX, radiusZ, 0, Math.PI * 2);
+                        const points2D = ellipse.getPoints(240);
+                        const orbitPositions = [];
+                        points2D.forEach((point, idx) => {
+                            const angle = (idx / points2D.length) * Math.PI * 2;
+                            const waveOffset = Math.sin(angle * 2.2) * (i + 1);
+                            orbitPositions.push(point.x, waveOffset * 0.45 + i * 0.6, point.y);
+                        });
+                        const orbitGeometry = new THREE.BufferGeometry();
+                        orbitGeometry.setAttribute('position', new THREE.Float32BufferAttribute(orbitPositions, 3));
+                        const orbitMaterial = new THREE.LineBasicMaterial({
+                            color: orbitColors[i],
+                            transparent: true,
+                            opacity: 0.38 - i * 0.08
+                        });
+                        const orbitLine = new THREE.LineLoop(orbitGeometry, orbitMaterial);
+                        orbitLine.rotation.x = Math.PI / 3 + i * 0.12;
+                        orbitLine.userData = { speed: 0.0008 + i * 0.0005 };
+                        orbitGroup.add(orbitLine);
+                        orbitLines.push(orbitLine);
+                    }
+
+                    const particleCount = 900;
+                    const positions = new Float32Array(particleCount * 3);
+                    const colors = new Float32Array(particleCount * 3);
+                    const tempColor = new THREE.Color();
+
+                    for (let i = 0; i < particleCount; i++) {
+                        const radius = 18 + Math.random() * 16;
+                        const angle = Math.random() * Math.PI * 2;
+                        const y = (Math.random() - 0.5) * 24;
+                        positions[i * 3] = Math.cos(angle) * radius;
+                        positions[i * 3 + 1] = y;
+                        positions[i * 3 + 2] = Math.sin(angle) * radius;
+
+                        tempColor.setHSL(0.58 + Math.random() * 0.12, 0.64, 0.62);
+                        colors[i * 3] = tempColor.r;
+                        colors[i * 3 + 1] = tempColor.g;
+                        colors[i * 3 + 2] = tempColor.b;
+                    }
+
+                    const particleGeometry = new THREE.BufferGeometry();
+                    particleGeometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+                    particleGeometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3));
+                    const particleMaterial = new THREE.PointsMaterial({
+                        size: 0.34,
+                        transparent: true,
+                        opacity: 0.95,
+                        vertexColors: true,
+                        blending: THREE.AdditiveBlending
+                    });
+                    const particleSystem = new THREE.Points(particleGeometry, particleMaterial);
+                    particleSystem.position.z = -10;
+                    sceneGroup.add(particleSystem);
+
+                    const resizeRenderer = () => {
+                        const width = window.innerWidth;
+                        const height = window.innerHeight;
+                        renderer.setSize(width, height, false);
+                        camera.aspect = width / height;
+                        camera.updateProjectionMatrix();
+                    };
+
+                    resizeRenderer();
+                    window.addEventListener('resize', resizeRenderer);
+
+                    let targetX = 0;
+                    let targetY = 0;
+                    window.addEventListener('pointermove', (event) => {
+                        targetX = (event.clientX / window.innerWidth - 0.5) * 3.5;
+                        targetY = (event.clientY / window.innerHeight - 0.5) * 2.5;
+                    });
+
+                    const clock = new THREE.Clock();
+                    const animate = () => {
+                        requestAnimationFrame(animate);
+                        const elapsed = clock.getElapsedTime();
+
+                        sceneGroup.rotation.y += 0.0003;
+                        floatingGroup.rotation.y += 0.0006;
+                        floatingGroup.rotation.z += 0.00025;
+
+                        haloMesh.rotation.y += 0.0012;
+                        haloMesh.rotation.x = Math.sin(elapsed * 0.35) * 0.3;
+                        haloMesh.scale.setScalar(0.98 + Math.sin(elapsed * 0.7) * 0.04);
+
+                        coreMesh.rotation.x += 0.0011;
+                        coreMesh.rotation.y += 0.0016;
+
+                        particleSystem.rotation.y += 0.00045;
+                        particleSystem.rotation.x += 0.00018;
+                        particleSystem.position.y = Math.sin(elapsed * 0.25) * 1.4;
+
+                        orbitLines.forEach((line) => {
+                            line.rotation.z += line.userData.speed;
+                        });
+
+                        const waveArray = wavePositions.array;
+                        for (let i = 0; i < waveArray.length; i += 3) {
+                            const baseX = waveBase[i];
+                            const baseY = waveBase[i + 1];
+                            const baseZ = waveBase[i + 2];
+                            waveArray[i + 2] = baseZ
+                                + Math.sin(elapsed * 0.55 + baseX * 0.18) * 1.6
+                                + Math.cos(elapsed * 0.75 + baseY * 0.22) * 1.3;
+                        }
+                        wavePositions.needsUpdate = true;
+                        waveGeometry.computeVertexNormals();
+
+                        floatingMeshes.forEach((mesh) => {
+                            mesh.rotation.x += mesh.userData.rotateX;
+                            mesh.rotation.y += mesh.userData.rotateY;
+                            mesh.position.y = mesh.userData.baseY + Math.sin(elapsed * mesh.userData.floatSpeed + mesh.userData.floatOffset) * 1.4;
+                        });
+
+                        camera.position.x += (targetX - camera.position.x) * 0.02;
+                        camera.position.y += (-targetY - camera.position.y) * 0.02;
+                        camera.lookAt(0, 0, 0);
+
+                        renderer.render(scene, camera);
+                    };
+
+                    animate();
+                } catch (error) {
+                    console.error('Three.js scene failed to load:', error);
+                    document.querySelector('.background-scene')?.classList.add('background-scene--fallback');
+                }
+            } else {
+                document.querySelector('.background-scene')?.classList.add('background-scene--fallback');
+            }
+        });
+    </script>
+</body>
+</html>

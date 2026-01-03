@@ -1,0 +1,133 @@
+{% extends 'schools/base-v2.html' %}
+{% load static %}
+
+{% block headerTitle %}
+  My Answers
+{% endblock %}
+
+{% block style %}
+  {% if is_mobile %}
+    <link rel="stylesheet" href="{% static 'css/mobile-dashboard.css' %}?v=20251010">
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'css/forum/styles.css' %}?v=20251010">
+{% endblock %}
+
+{% block sidebarButtons %}{% endblock %}
+
+{% block content %}
+<section class="forum-layout">
+  <div class="forum-hero">
+    <div class="forum-hero__content">
+      <span class="forum-chip">
+        <i class="fa-solid fa-chalkboard-user"></i>
+        My Answers
+      </span>
+      <h1 class="forum-hero__title">Your impact as a mentor</h1>
+      <p class="forum-hero__subtitle">
+        Every answer you've given to students, in one place. Track appreciation and revisit threads.
+      </p>
+
+      <div class="forum-hero__actions">
+        <a href="{% url 'forum_home' %}" class="forum-btn forum-btn--ghost">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Back to Forum</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="forum-hero__stats">
+      <div class="forum-stat">
+        <span class="forum-stat__label">Answers shared</span>
+        <span class="forum-stat__value">{{ total_answers }}</span>
+        <span class="forum-stat__hint">Guidance you've provided</span>
+      </div>
+
+      <div class="forum-stat">
+        <span class="forum-stat__label">Appreciations</span>
+        <span class="forum-stat__value">{{ total_upvotes }}</span>
+        <span class="forum-stat__hint">Student upvotes</span>
+      </div>
+
+      <div class="forum-stat">
+        <span class="forum-stat__label">Threads waiting</span>
+        <span class="forum-stat__value">{{ unanswered_count }}</span>
+        <span class="forum-stat__hint">Unanswered student questions</span>
+      </div>
+    </div>
+  </div>
+
+  <section class="forum-section" aria-label="My Answers">
+    <header class="forum-section__header">
+      <div>
+        <h2 class="forum-section__title">Answers you've given</h2>
+        <p class="forum-section__subtitle">
+          Tap a thread to continue the conversation or refine your explanation.
+        </p>
+      </div>
+    </header>
+
+    {% if answers %}
+      <div class="forum-grid">
+        {% for a in answers %}
+          <article class="forum-card">
+            <header class="forum-card__header">
+              <a href="{% url 'question_detail' a.question.id %}" class="forum-card__title">
+                {{ a.question.title }}
+              </a>
+              <span class="forum-tag">
+                <i class="fa-solid fa-thumbs-up"></i>
+                {{ a.upvote_count }} appreciation{% if a.upvote_count != 1 %}s{% endif %}
+              </span>
+            </header>
+
+            <div class="forum-card__tags">
+              {% if a.question.standard %}
+                <span class="forum-tag forum-tag--outline">
+                  <i class="fa-solid fa-graduation-cap"></i>
+                  Class {{ a.question.standard }}
+                </span>
+              {% endif %}
+
+              {% if a.question.subject %}
+                <span class="forum-tag forum-tag--outline">
+                  <i class="fa-solid fa-book-open"></i>
+                  {{ a.question.subject }}
+                </span>
+              {% endif %}
+
+              <span class="forum-tag forum-tag--outline">
+                <i class="fa-regular fa-user"></i>
+                Asked by {{ a.question.created_by.username }}
+              </span>
+            </div>
+
+            <p class="forum-card__excerpt">
+              {{ a.content|truncatechars:160 }}
+            </p>
+
+            <footer class="forum-card__footer">
+              <span class="forum-card__meta">
+                <i class="fa-regular fa-clock"></i>
+                Answered {{ a.created_at|timesince }} ago
+              </span>
+              <a href="{% url 'question_detail' a.question.id %}" class="forum-card__cta">
+                View Thread
+                <i class="fa-solid fa-arrow-up-right"></i>
+              </a>
+            </footer>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="forum-empty">
+        <i class="fa-regular fa-comments"></i>
+        <h3>No answers yet</h3>
+        <p>When you reply to student questions, they'll show up here.</p>
+        <a href="{% url 'forum_home' %}" class="forum-btn forum-btn--primary">
+          Browse Unanswered Questions
+        </a>
+      </div>
+    {% endif %}
+  </section>
+</section>
+{% endblock %}

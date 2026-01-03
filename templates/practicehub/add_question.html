@@ -1,0 +1,75 @@
+{% extends "schools/base-v2.html" %}
+{% load static %}
+
+{% block headerTitle %}
+  Practice Hub Admin
+{% endblock %}
+
+{% block style %}
+  <link rel="stylesheet" href="{% static 'css/hub-admin.css' %}?v=20251010">
+{% endblock %}
+
+{% block content %}
+  <section class="ha-hero ha-hero--practice">
+    <div class="ha-hero__content">
+      <span class="ha-chip">
+        <i class="fa-solid fa-square-plus"></i>
+        Practice Hub
+      </span>
+      <h1 class="ha-hero__title">Add a new practice question</h1>
+      <p class="ha-hero__subtitle">
+        Capture the full context, options, and answers so teachers can assign polished practice sets in minutes.
+      </p>
+      <div class="ha-hero__actions">
+        <a href="{% url 'practicehub:manage_questions' %}" class="ha-btn ha-btn--ghost">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Back to manage questions</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ha-panel">
+    <form method="post" enctype="multipart/form-data" class="tdb-form ha-form" novalidate>
+      {% csrf_token %}
+      {{ form.media }}
+      {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+
+      {% if form.non_field_errors %}
+        <div class="tdb-note tdb-note--error">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="tdb-form-grid tdb-form-grid--md">
+        {% for field in form.visible_fields %}
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <p class="tdb-field-help">{{ field.help_text }}</p>
+            {% endif %}
+            {% for error in field.errors %}
+              <p class="tdb-note tdb-note--error">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="tdb-form-actions">
+        <button type="submit" class="ha-btn ha-btn--primary">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>Save question</span>
+        </button>
+        <a href="{% url 'practicehub:manage_questions' %}" class="ha-btn ha-btn--ghost">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Cancel</span>
+        </a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'schools/base-v2.html' %}
+{% load static %}
+
+{% block headerTitle %}
+  Community Forum
+{% endblock %}
+
+{% block style %}
+  {% if is_mobile %}
+    <link rel="stylesheet" href="{% static 'css/mobile-dashboard.css' %}?v=20251010">
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'css/forum/styles.css' %}?v=20251010">
+{% endblock %}
+
+{% block sidebarButtons %}{% endblock %}
+
+{% block content %}
+  <section class="forum-layout forum-layout--form">
+    <nav class="forum-breadcrumb">
+      <a href="{% url 'forum_home' %}" class="forum-btn forum-btn--ghost">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back to Questions</span>
+      </a>
+    </nav>
+
+    <section class="forum-form">
+      <header>
+        <span class="forum-chip">
+          <i class="fa-regular fa-lightbulb"></i>
+          Share a question
+        </span>
+        <h1 class="forum-form__title">Ask the community</h1>
+        {% if request.user.role == 'student' %}
+          <p class="forum-form__subtitle">
+            Describe your challenge and include helpful context so mentors can respond with precision.
+          </p>
+        {% else %}
+          <p class="forum-form__subtitle">
+            Only students can post new questions. You can browse discussions and contribute answers.
+          </p>
+        {% endif %}
+      </header>
+
+      {% if request.user.role == 'student' %}
+        <form method="post" enctype="multipart/form-data">
+          {% csrf_token %}
+          <div class="forum-form__field">
+            <label for="{{ form.title.id_for_label }}">Question title</label>
+            {{ form.title }}
+          </div>
+          <div class="forum-form__field">
+            <label for="{{ form.subject.id_for_label }}">Subject</label>
+            {{ form.subject }}
+            <small class="forum-form__hint">Example: Maths, Physics Numericals, English Grammar, etc.</small>
+          </div>
+          <div class="forum-form__field">
+            <label for="{{ form.details.id_for_label }}">Details</label>
+            {{ form.details }}
+            <small class="forum-form__hint">Share topics, attempted steps, and where you need help.</small>
+          </div>
+          <div class="forum-form__field">
+            <label for="{{ form.image.id_for_label }}">Add an image (optional)</label>
+            {{ form.image }}
+            <small class="forum-form__hint">Upload diagrams, screenshots, or handwritten work to give more context.</small>
+          </div>
+          <div class="forum-form__actions">
+            <button type="submit" class="forum-btn forum-btn--primary">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Submit question</span>
+            </button>
+            <a href="{% url 'forum_home' %}" class="forum-btn forum-btn--ghost">
+              Cancel
+            </a>
+          </div>
+        </form>
+      {% else %}
+        <div class="forum-empty forum-empty--compact">
+          <i class="fa-regular fa-circle-info"></i>
+          <h3>Posting disabled</h3>
+          <p>As a {{ request.user.role|title }}, you can guide learners by answering existing questions.</p>
+          <a href="{% url 'forum_home' %}" class="forum-btn forum-btn--primary">
+            Browse Questions
+          </a>
+        </div>
+      {% endif %}
+    </section>
+  </section>
+{% endblock %}

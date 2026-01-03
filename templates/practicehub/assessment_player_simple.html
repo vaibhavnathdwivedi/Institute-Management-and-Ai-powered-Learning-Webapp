@@ -1,0 +1,244 @@
+{% extends "schools/base.html" %}
+{% block style %}
+<link rel="stylesheet" href="{% static 'learnify/learnify.css' %}">
+{% endblock style %}
+{% block sidebarButtons %}{% endblock sidebarButtons %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+
+            {% if q %}
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">Practice Session</h4>
+                </div>
+                <div class="card-body">
+
+                    <!-- Progress -->
+                    <div class="mb-3">
+                        <small class="text-muted">Question {{ progress.current }} of {{ progress.total }}</small>
+                    </div>
+
+                    <!-- Question -->
+                    <div class="mb-4">
+                        <h5>Question:</h5>
+                        <div class="alert alert-light">
+                            {{ q.text|linebreaks }}
+                            <button class="learnify-copy-btn" data-question="{{ q.text|striptags|truncatechars:200 }}">
+                                <i class="fas fa-lightbulb"></i> Ask Learnify
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Image (if exists) -->
+                    {% if q.image %}
+                    <div class="mb-4">
+                        <h5>Image:</h5>
+                        <img src="{{ q.image.url }}" class="img-fluid rounded" alt="Question Image" style="max-width: 100%; height: auto;">
+                    </div>
+                    {% endif %}
+
+                    <!-- Options Form -->
+                    <form id="answerForm">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <h5>Choose your answer:</h5>
+                            <div class="list-group">
+                                <label class="list-group-item">
+                                    <input class="form-check-input me-2" type="radio" name="selected_option" value="A">
+                                    <strong>A.</strong> {{ q.option_a }}
+                                </label>
+                                <label class="list-group-item">
+                                    <input class="form-check-input me-2" type="radio" name="selected_option" value="B">
+                                    <strong>B.</strong> {{ q.option_b }}
+                                </label>
+                                <label class="list-group-item">
+                                    <input class="form-check-input me-2" type="radio" name="selected_option" value="C">
+                                    <strong>C.</strong> {{ q.option_c }}
+                                </label>
+                                <label class="list-group-item">
+                                    <input class="form-check-input me-2" type="radio" name="selected_option" value="D">
+                                    <strong>D.</strong> {{ q.option_d }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <button type="button" id="submitBtn" class="btn btn-primary btn-lg" disabled>
+                                Submit Answer
+                            </button>
+                            <button type="button" id="skipBtn" class="btn btn-outline-secondary btn-lg ms-2">
+                                Skip Question
+                            </button>
+                        </div>
+
+                        <div id="feedback" class="mb-4"></div>
+
+                        <div id="explanation" class="mb-4" style="display: none;">
+                            <div class="alert alert-info">
+                                <h6>Explanation:</h6>
+                                <div id="explanationText"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="alert alert-danger">
+                <h4>Error Loading Question</h4>
+                <p>No question data is available.</p>
+                <a href="{% url 'practicehub:assessment_selection' %}" class="btn btn-primary">Start New Session</a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+/* Simple custom styles */
+.list-group-item {
+    cursor: pointer;
+    border: 1px solid #dee2e6;
+}
+
+.list-group-item:hover {
+    background-color: #f8f9fa;
+}
+
+.list-group-item input[type="radio"]:checked + * {
+    background-color: #e7f3ff;
+    border-color: #007bff;
+}
+
+/* Override base template issues */
+body {
+    background-color: #f8f9fa !important;
+}
+
+.container {
+    background-color: transparent !important;
+}
+
+.sidebar, .navbar, .up-profile-page-wrapper {
+    display: none !important;
+}
+
+.wrapper {
+    margin-left: 0 !important;
+    padding: 0 !important;
+}
+</style>
+
+<script>
+// Simple JavaScript functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const radios = document.querySelectorAll('input[name="selected_option"]');
+    const submitBtn = document.getElementById('submitBtn');
+    const skipBtn = document.getElementById('skipBtn');
+    const feedback = document.getElementById('feedback');
+    const explanation = document.getElementById('explanation');
+    const explanationText = document.getElementById('explanationText');
+    const form = document.getElementById('answerForm');
+
+    // Enable submit when option selected
+    radios.forEach(radio => {
+        radio.addEventListener('change', () => {
+            submitBtn.disabled = false;
+        });
+    });
+
+    // Skip functionality
+    skipBtn.addEventListener('click', async function() {
+        const formData = new FormData();
+        formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+        formData.append('skip', 'true');
+
+        try {
+            const response = await fetch("{% url 'practicehub:submit_answer' session.id %}", {
+                method: "POST",
+                headers: {"X-CSRFToken": formData.get("csrfmiddlewaretoken")},
+                body: formData
+            });
+            const data = await response.json();
+
+            feedback.innerHTML = '<div class="alert alert-warning">Question skipped!</div>';
+            if (data.explanation) {
+                explanationText.textContent = data.explanation;
+                explanation.style.display = 'block';
+            }
+
+            // Hide buttons and show next after delay
+            submitBtn.style.display = 'none';
+            skipBtn.style.display = 'none';
+
+            setTimeout(() => {
+                window.location.reload();
+            }, 2000);
+
+        } catch (error) {
+            feedback.innerHTML = '<div class="alert alert-danger">Error skipping question.</div>';
+        }
+    });
+
+    // Submit functionality
+    submitBtn.addEventListener('click', async function() {
+        const selectedOption = document.querySelector('input[name="selected_option"]:checked');
+        if (!selectedOption) return;
+
+        const formData = new FormData(form);
+
+        try {
+            const response = await fetch("{% url 'practicehub:submit_answer' session.id %}", {
+                method: "POST",
+                headers: {"X-CSRFToken": formData.get("csrfmiddlewaretoken")},
+                body: formData
+            });
+            const data = await response.json();
+
+            if (data.correct) {
+                feedback.innerHTML = '<div class="alert alert-success"><strong>✓ Correct!</strong> Well done!</div>';
+            } else {
+                feedback.innerHTML = '<div class="alert alert-danger"><strong>✗ Incorrect!</strong> Correct answer: ' + data.correct_option + '</div>';
+            }
+
+            if (data.explanation) {
+                explanationText.textContent = data.explanation;
+                explanation.style.display = 'block';
+            }
+
+            // Hide buttons
+            submitBtn.style.display = 'none';
+            skipBtn.style.display = 'none';
+
+            // Auto-advance after 3 seconds
+            setTimeout(() => {
+                window.location.reload();
+            }, 3000);
+
+        } catch (error) {
+            feedback.innerHTML = '<div class="alert alert-danger">Error submitting answer. Please try again.</div>';
+        }
+    });
+});
+
+// Initialize Learnify
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Learnify: Initializing on practice hub simple player...');
+
+    // Initialize Learnify UI
+    if (typeof window.ensureLearnifyUI !== 'undefined') {
+        window.ensureLearnifyUI();
+    }
+
+    // Attach copy functionality to Learnify buttons
+    if (typeof window.attachCopyToLearnify !== 'undefined') {
+        window.attachCopyToLearnify('.learnify-copy-btn');
+    }
+});
+</script>
+<script src="{% static 'learnify/learnify.js' %}"></script>
+{% endblock %}

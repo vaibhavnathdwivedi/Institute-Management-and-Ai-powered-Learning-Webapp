@@ -1,0 +1,179 @@
+{% extends "schools/base.html" %}
+{% block style %}
+<link rel="stylesheet" href="{% static 'learnify/learnify.css' %}">
+{% endblock style %}
+
+{% block content %}
+
+{% if q %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-primary text-white">
+                    <h4>Practice Session - Question {{ progress.current }} of {{ progress.total }}</h4>
+                </div>
+                <div class="card-body">
+
+                    <!-- Question Text -->
+                    <div class="mb-4">
+                        <h5>Question:</h5>
+                        <p>{{ q.text|linebreaks }}</p>
+                        <button class="learnify-copy-btn" data-question="{{ q.text|striptags|truncatechars:200 }}">
+                            <i class="fas fa-lightbulb"></i> Ask Learnify
+                        </button>
+                    </div>
+
+                    <!-- Question Image (if exists) -->
+                    {% if q.image %}
+                    <div class="mb-4">
+                        <h5>Image:</h5>
+<a href="{{ q.image.url }}" target="_blank"><img src="{{ q.image.url }}" class="img-fluid" alt="Question Image"></a>
+                    </div>
+                    {% endif %}
+
+                    <!-- Answer Form -->
+                    <form id="answerForm">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <h5>Options:</h5>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="selected_option" id="optionA" value="A">
+                                <label class="form-check-label" for="optionA">
+                                    <strong>A.</strong> {{ q.option_a }}
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="selected_option" id="optionB" value="B">
+                                <label class="form-check-label" for="optionB">
+                                    <strong>B.</strong> {{ q.option_b }}
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="selected_option" id="optionC" value="C">
+                                <label class="form-check-label" for="optionC">
+                                    <strong>C.</strong> {{ q.option_c }}
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="radio" name="selected_option" id="optionD" value="D">
+                                <label class="form-check-label" for="optionD">
+                                    <strong>D.</strong> {{ q.option_d }}
+                                </label>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <button type="button" id="submitBtn" class="btn btn-primary" disabled>Submit Answer</button>
+                            <button type="button" id="skipBtn" class="btn btn-outline-secondary">Skip Question</button>
+                        </div>
+
+                        <div id="feedback" class="mb-4"></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% else %}
+<div class="container mt-4">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="alert alert-danger">
+                <h4>Error Loading Question</h4>
+                <p>No question data available. Please try starting a new session.</p>
+                <a href="{% url 'practicehub:assessment_selection' %}" class="btn btn-primary">Start New Session</a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<script>
+const radios = document.querySelectorAll('input[name="selected_option"]');
+const submitBtn = document.getElementById('submitBtn');
+const skipBtn = document.getElementById('skipBtn');
+const feedback = document.getElementById('feedback');
+const form = document.getElementById('answerForm');
+
+// Enable submit when option selected
+radios.forEach(radio => {
+    radio.addEventListener('change', () => {
+        submitBtn.disabled = false;
+    });
+});
+
+// Skip functionality
+skipBtn.addEventListener('click', async () => {
+    const formData = new FormData();
+    formData.append('csrfmiddlewaretoken', document.querySelector('[name=csrfmiddlewaretoken]').value);
+    formData.append('skip', 'true');
+
+    try {
+        const response = await fetch("{% url 'practicehub:submit_answer' session.id %}", {
+            method: "POST",
+            headers: {"X-CSRFToken": formData.get("csrfmiddlewaretoken")},
+            body: formData
+        });
+        const data = await response.json();
+        feedback.innerHTML = '<div class="alert alert-warning">Question skipped!</div>';
+        window.location.reload();
+    } catch (error) {
+        feedback.innerHTML = '<div class="alert alert-danger">Error skipping question.</div>';
+    }
+});
+
+// Submit functionality
+submitBtn.addEventListener('click', async () => {
+    const selectedOption = document.querySelector('input[name="selected_option"]:checked');
+    if (!selectedOption) return;
+
+    const formData = new FormData(form);
+
+    try {
+        const response = await fetch("{% url 'practicehub:submit_answer' session.id %}", {
+            method: "POST",
+            headers: {"X-CSRFToken": formData.get("csrfmiddlewaretoken")},
+            body: formData
+        });
+        const data = await response.json();
+
+        if (data.correct) {
+            feedback.innerHTML = '<div class="alert alert-success">Correct!</div>';
+        } else {
+            feedback.innerHTML = '<div class="alert alert-danger">Incorrect! Correct answer: ' + data.correct_option + '</div>';
+        }
+
+        if (data.explanation) {
+            feedback.innerHTML += '<div class="alert alert-info mt-2">Explanation: ' + data.explanation + '</div>';
+        }
+
+        submitBtn.style.display = 'none';
+        skipBtn.style.display = 'none';
+
+        setTimeout(() => {
+            window.location.reload();
+        }, 3000);
+
+    } catch (error) {
+        feedback.innerHTML = '<div class="alert alert-danger">Error submitting answer.</div>';
+    }
+});
+
+// Initialize Learnify
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Learnify: Initializing on practice hub fallback player...');
+
+    // Initialize Learnify UI
+    if (typeof window.ensureLearnifyUI !== 'undefined') {
+        window.ensureLearnifyUI();
+    }
+
+    // Attach copy functionality to Learnify buttons
+    if (typeof window.attachCopyToLearnify !== 'undefined') {
+        window.attachCopyToLearnify('.learnify-copy-btn');
+    }
+});
+</script>
+<script src="{% static 'learnify/learnify.js' %}"></script>
+{% endblock %}

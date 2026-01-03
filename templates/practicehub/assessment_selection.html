@@ -1,0 +1,235 @@
+{% extends "schools/base-v2.html" %}
+{% load static %}
+
+{% block headerTitle %}
+  Practice Hub
+{% endblock %}
+
+{% block sidebarButtons %}{% endblock %}
+
+{% block style %}
+  <link rel="stylesheet" href="{% static 'css/hub-selection.css' %}?v=20251010">
+{% endblock %}
+
+{% block content %}
+  <section class="hub-select hub-select--compact">
+    <div class="hub-select__panel">
+      <header class="hub-select__intro">
+        <h2>Craft your practice sprint</h2>
+        <p>Select the class, subject, topic, and optional subtopic to generate a personalised question set.</p>
+      </header>
+      <form method="post" action="{% url 'practicehub:start_assessment' %}" id="selectionForm" class="hub-select__form tdb-form">
+        {% csrf_token %}
+        <div class="hub-select__grid">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="id_standard">Class</label>
+            {{ form.standard }}
+            <p class="tdb-field-help">Pick the class you want to practise for.</p>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="id_subject">Subject</label>
+            <select name="subject" id="id_subject" class="tdb-input" disabled>
+              <option value="">-- Select Subject --</option>
+            </select>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="id_topic">Topic</label>
+            <select name="topic" id="id_topic" class="tdb-input" disabled>
+              <option value="">-- Select Topic --</option>
+            </select>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="id_subtopic">Subtopic (optional)</label>
+            <select name="subtopic" id="id_subtopic" class="tdb-input" disabled>
+              <option value="">-- Select Subtopic (optional) --</option>
+            </select>
+          </div>
+        </div>
+        <div class="hub-select__form-actions">
+          <button type="submit" class="tdb-btn tdb-btn-primary hub-select__submit" id="startBtn" disabled>
+            <i class="fa-solid fa-play"></i>
+            <span>Start practice</span>
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="hub-select__tips">
+      <div class="hub-tip">
+        <div class="hub-tip__icon">
+          <i class="fa-solid fa-layer-group"></i>
+        </div>
+        <div class="hub-tip__content">
+          <h3>Layer your focus</h3>
+          <p>Subjects and topics unlock after choosing your class. Add a subtopic if you want a sharper drill.</p>
+        </div>
+      </div>
+      <div class="hub-tip">
+        <div class="hub-tip__icon">
+          <i class="fa-solid fa-gauge-high"></i>
+        </div>
+        <div class="hub-tip__content">
+          <h3>Adaptive difficulty</h3>
+          <p>Each session balances easy and challenging questions to keep momentum without overwhelming you.</p>
+        </div>
+      </div>
+    </aside>
+  </section>
+{% endblock %}
+
+{% block script %}
+  <script>
+    (function() {
+      const stdField = document.getElementById('id_standard');
+      const subjectField = document.getElementById('id_subject');
+      const topicField = document.getElementById('id_topic');
+      const subtopicField = document.getElementById('id_subtopic');
+      const startBtn = document.getElementById('startBtn');
+
+      if (!stdField || !subjectField || !topicField || !subtopicField || !startBtn) {
+        return;
+      }
+
+      const subjectsUrl = '{% url "practicehub:get_subjects" %}';
+      const topicsUrl = '{% url "practicehub:get_topics" %}';
+      const subtopicsUrl = '{% url "practicehub:get_subtopics" %}';
+
+      const clearOptions = (selectEl) => {
+        while (selectEl.options.length > 0) {
+          selectEl.remove(0);
+        }
+      };
+
+      const addPlaceholder = (selectEl, label, disabled = false) => {
+        const opt = document.createElement('option');
+        opt.value = '';
+        opt.textContent = label;
+        opt.disabled = disabled;
+        opt.selected = true;
+        selectEl.appendChild(opt);
+      };
+
+      const setLoading = (selectEl, label) => {
+        clearOptions(selectEl);
+        addPlaceholder(selectEl, label || 'Loading...', true);
+        selectEl.disabled = true;
+      };
+
+      const setNoOptions = (selectEl, label) => {
+        clearOptions(selectEl);
+        addPlaceholder(selectEl, label || 'No options available', true);
+        selectEl.disabled = false;
+      };
+
+      const populate = (selectEl, items, placeholder) => {
+        clearOptions(selectEl);
+        addPlaceholder(selectEl, placeholder);
+        items.forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.id;
+          opt.textContent = item.name;
+          selectEl.appendChild(opt);
+        });
+        selectEl.disabled = false;
+      };
+
+      const updateStart = () => {
+        startBtn.disabled = !(stdField.value && subjectField.value && topicField.value);
+      };
+
+      const fetchJSON = async (url) => {
+        const resp = await fetch(url, { headers: { Accept: 'application/json' } });
+        if (!resp.ok) {
+          return { ok: false, data: { results: [] } };
+        }
+        try {
+          const data = await resp.json();
+          return { ok: true, data };
+        } catch (err) {
+          console.error('Unable to parse response', err);
+          return { ok: false, data: { results: [] } };
+        }
+      };
+
+      stdField.addEventListener('change', async () => {
+        setLoading(subjectField, 'Loading subjects...');
+        clearOptions(topicField);
+        addPlaceholder(topicField, '-- Select Topic --');
+        topicField.disabled = true;
+        clearOptions(subtopicField);
+        addPlaceholder(subtopicField, '-- Select Subtopic (optional) --');
+        subtopicField.disabled = true;
+
+        updateStart();
+
+        if (!stdField.value) {
+          clearOptions(subjectField);
+          addPlaceholder(subjectField, '-- Select Subject --');
+          subjectField.disabled = true;
+          return;
+        }
+
+        const { ok, data } = await fetchJSON(`${subjectsUrl}?standard=${encodeURIComponent(stdField.value)}`);
+        if (!ok || !data.results || data.results.length === 0) {
+          setNoOptions(subjectField, 'No subjects available');
+          return;
+        }
+        populate(subjectField, data.results, '-- Select Subject --');
+      });
+
+      subjectField.addEventListener('change', async () => {
+        setLoading(topicField, 'Loading topics...');
+        clearOptions(subtopicField);
+        addPlaceholder(subtopicField, '-- Select Subtopic (optional) --');
+        subtopicField.disabled = true;
+
+        updateStart();
+
+        if (!stdField.value || !subjectField.value) {
+          clearOptions(topicField);
+          addPlaceholder(topicField, '-- Select Topic --');
+          topicField.disabled = true;
+          return;
+        }
+
+        const query = `standard=${encodeURIComponent(stdField.value)}&subject=${encodeURIComponent(subjectField.value)}`;
+        const { ok, data } = await fetchJSON(`${topicsUrl}?${query}`);
+        if (!ok || !data.results || data.results.length === 0) {
+          setNoOptions(topicField, 'No topics available');
+          return;
+        }
+        populate(topicField, data.results, '-- Select Topic --');
+      });
+
+      topicField.addEventListener('change', async () => {
+        setLoading(subtopicField, 'Loading subtopics...');
+        updateStart();
+
+        if (!stdField.value || !subjectField.value || !topicField.value) {
+          clearOptions(subtopicField);
+          addPlaceholder(subtopicField, '-- Select Subtopic (optional) --');
+          subtopicField.disabled = true;
+          return;
+        }
+
+        const query = `standard=${encodeURIComponent(stdField.value)}&subject=${encodeURIComponent(subjectField.value)}&topic=${encodeURIComponent(topicField.value)}`;
+        const { ok, data } = await fetchJSON(`${subtopicsUrl}?${query}`);
+        if (!ok || !data.results) {
+          setNoOptions(subtopicField, 'No subtopics available');
+          return;
+        }
+        if (data.results.length === 0) {
+          clearOptions(subtopicField);
+          addPlaceholder(subtopicField, '-- No subtopics available --', true);
+          subtopicField.disabled = false;
+          return;
+        }
+        populate(subtopicField, data.results, '-- Select Subtopic (optional) --');
+      });
+
+      [subjectField, topicField, subtopicField].forEach((el) => {
+        el.addEventListener('change', updateStart);
+      });
+    })();
+  </script>
+{% endblock %}

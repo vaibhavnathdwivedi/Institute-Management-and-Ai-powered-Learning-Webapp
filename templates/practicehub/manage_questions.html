@@ -1,0 +1,117 @@
+{% extends "schools/base-v2.html" %}
+{% load static humanize %}
+
+{% block headerTitle %}
+  Practice Hub Admin
+{% endblock %}
+
+{% block style %}
+  <link rel="stylesheet" href="{% static 'css/hub-admin.css' %}?v=20251010">
+{% endblock %}
+
+{% block content %}
+  <section class="ha-hero ha-hero--practice">
+    <div class="ha-hero__content">
+      <span class="ha-chip">
+        <i class="fa-solid fa-pen-ruler"></i>
+        Practice Hub
+      </span>
+      <h1 class="ha-hero__title">Manage classroom question banks</h1>
+      <p class="ha-hero__subtitle">
+        Review, search, and edit practice questions so teachers always have high-quality material ready for their sessions.
+      </p>
+      <div class="ha-hero__actions">
+        <a href="{% url 'practicehub:add_question' %}" class="ha-btn ha-btn--primary">
+          <i class="fa-solid fa-square-plus"></i>
+          <span>Add question</span>
+        </a>
+        <a href="{% url 'practicehub:bulk_upload' %}" class="ha-btn ha-btn--ghost">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Bulk upload</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ha-panel">
+    <form method="get" class="ha-search">
+      <div class="tdb-form-field">
+        <label class="tdb-field-label" for="search">Search questions</label>
+        <input type="text" name="q" id="search" value="{{ search }}" class="tdb-input" placeholder="Filter by keywords, subjects, or topics...">
+      </div>
+      <button type="submit" class="ha-btn ha-btn--primary">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <span>Search</span>
+      </button>
+    </form>
+
+    <div class="ha-table-wrapper table-scroll-x">
+      <table class="ha-table">
+        <thead>
+          <tr>
+            <th>Question</th>
+            <th>Class</th>
+            <th>Subject</th>
+            <th>Topic</th>
+            <th>Subtopic</th>
+            <th>Difficulty</th>
+            <th class="ha-table__actions">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for q in page_obj.object_list %}
+            <tr>
+              <td>
+                <a href="{% url 'practicehub:question_detail' q.id %}" class="ha-question-link">
+                  {{ q.text|truncatechars:80 }}
+                </a>
+              </td>
+              <td>{{ q.standard }}</td>
+              <td>{{ q.subject }}</td>
+              <td>{{ q.topic }}</td>
+              <td>{{ q.subtopic|default:"--" }}</td>
+              <td>
+                <span class="ha-pill">{{ q.get_difficulty_display }}</span>
+              </td>
+              <td class="ha-table__actions">
+                <a href="{% url 'practicehub:edit_question' q.id %}" class="ha-btn ha-btn--ghost ha-btn--small">
+                  <i class="fa-solid fa-pen"></i>
+                  <span>Edit</span>
+                </a>
+                <a href="{% url 'practicehub:delete_question' q.id %}" class="ha-btn ha-btn--danger ha-btn--small">
+                  <i class="fa-solid fa-trash"></i>
+                  <span>Delete</span>
+                </a>
+              </td>
+            </tr>
+          {% empty %}
+            <tr>
+              <td colspan="7" class="ha-empty">
+                <i class="fa-regular fa-face-smile"></i>
+                <p>No questions yet. Add your first one to get started.</p>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <nav aria-label="Question pagination" class="ha-pagination">
+      <ul class="pagination">
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}&amp;q={{ search }}">Previous</a>
+          </li>
+        {% endif %}
+        <li class="page-item disabled">
+          <span class="page-link">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}&amp;q={{ search }}">Next</a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  </section>
+{% endblock %}

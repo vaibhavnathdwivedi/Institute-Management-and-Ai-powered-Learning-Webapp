@@ -1,0 +1,156 @@
+{% extends 'schools/base-v2.html' %}
+{% load static %}
+
+{% block headerTitle %}
+  Community Forum
+{% endblock %}
+
+{% block style %}
+  {% if is_mobile %}
+    <link rel="stylesheet" href="{% static 'css/mobile-dashboard.css' %}?v=20251010">
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'css/forum/styles.css' %}?v=20251010">
+{% endblock %}
+
+{% block sidebarButtons %}{% endblock %}
+
+{% block content %}
+  <section class="forum-layout forum-layout--detail">
+    <nav class="forum-breadcrumb">
+      <a href="{% url 'forum_home' %}" class="forum-btn forum-btn--ghost">
+        <i class="fa-solid fa-arrow-left"></i>
+        <span>Back to Questions</span>
+      </a>
+    </nav>
+
+    <article class="forum-detail">
+      <header class="forum-detail__header">
+        <div>
+          <span class="forum-chip">
+            <i class="fa-regular fa-circle-question"></i>
+            Question
+          </span>
+          <h1 class="forum-detail__title">{{ question.title }}</h1>
+        </div>
+        <div class="forum-detail__summary">
+          <span>
+            <i class="fa-regular fa-user"></i>
+            {{ question.created_by.username }} ({{ question.created_by.role|title }})
+          </span>
+          
+          {% if question.standard %}
+          <span>
+            <i class="fa-solid fa-graduation-cap"></i>
+            Class {{ question.standard }}
+          </span>
+          {% endif %}
+          
+          {% if question.subject %}
+          <span>
+            <i class="fa-solid fa-book"></i>
+            {{ question.subject }}
+          </span>
+          {% endif %}
+          
+          <span>
+            <i class="fa-regular fa-clock"></i>
+            Asked {{ question.created_at|timesince }} ago
+          </span>
+          
+          <span>
+            <i class="fa-solid fa-comments"></i>
+            {{ answers.count }} answer{% if answers.count != 1 %}s{% endif %}
+          </span>
+        </div>
+      </header>
+
+      <div class="forum-detail__body">
+        <p>{{ question.details|linebreaksbr }}</p>
+        {% if question.image %}
+          <div class="forum-detail__image">
+            <img src="{{ question.image.url }}" alt="Attachment for {{ question.title }}">
+          </div>
+        {% endif %}
+      </div>
+    </article>
+
+    {% if request.user.role in 'teacher,principal,admin' %}
+      <section class="forum-form forum-form--answer">
+        <header>
+          <h2>Provide an Answer</h2>
+          <p>Share clear, actionable guidance to help the learner move forward.</p>
+        </header>
+        <form method="post" action="{% url 'add_answer' question.id %}">
+          {% csrf_token %}
+          <div class="forum-form__field">
+            <label for="{{ form.content.id_for_label }}">Your Answer</label>
+            {{ form.content }}
+          </div>
+          <div class="forum-form__actions">
+            <button type="submit" class="forum-btn forum-btn--primary">
+              <i class="fa-solid fa-paper-plane"></i>
+              <span>Submit Answer</span>
+            </button>
+          </div>
+        </form>
+      </section>
+    {% endif %}
+
+    <section class="forum-answers">
+      <header class="forum-section__header">
+        <div>
+          <h2 class="forum-section__title">Answers</h2>
+          <p class="forum-section__subtitle">Insights contributed by mentors and educators.</p>
+        </div>
+      </header>
+
+      {% if answers %}
+        <div class="forum-answers__list">
+          {% for a in answers %}
+            <article class="forum-answer">
+              <div class="forum-answer__header">
+                <span class="forum-answer__author">
+                  <i class="fa-regular fa-user"></i>
+                  {{ a.created_by.username }} ({{ a.created_by.role|title }})
+                </span>
+                <span class="forum-answer__time">
+                  <i class="fa-regular fa-clock"></i>
+                  {{ a.created_at|timesince }} ago
+                </span>
+              </div>
+              <div class="forum-answer__body">
+                <p>{{ a.content|linebreaksbr }}</p>
+              </div>
+              <footer class="forum-answer__footer">
+                <span class="forum-answer__stat">
+                  <i class="fa-solid fa-thumbs-up"></i>
+                  {{ a.upvotes.count }} appreciation{% if a.upvotes.count != 1 %}s{% endif %}
+                </span>
+                <div class="forum-answer__actions">
+                  {% if request.user.role == 'student' %}
+                    <a href="{% url 'upvote_answer' a.id %}" class="forum-btn forum-btn--ghost forum-btn--small">
+                      <i class="fa-solid fa-arrow-up"></i>
+                      <span>Upvote</span>
+                    </a>
+                  {% endif %}
+                  {% if request.user.role in 'teacher,principal,admin' %}
+                    <a href="{% url 'delete_answer' a.id %}" class="forum-btn forum-btn--ghost forum-btn--small" onclick="return confirm('Delete this answer?');">
+                      <i class="fa-regular fa-trash-can"></i>
+                      <span>Delete</span>
+                    </a>
+                  {% endif %}
+                </div>
+              </footer>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="forum-empty">
+          <i class="fa-regular fa-comments"></i>
+          <h3>No answers yet</h3>
+          <p>This question is waiting for expert guidance.</p>
+        </div>
+      {% endif %}
+    </section>
+  </section>
+{% endblock %}

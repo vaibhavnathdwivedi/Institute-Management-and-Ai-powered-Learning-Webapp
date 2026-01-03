@@ -1,0 +1,800 @@
+{% extends 'schools/base-v2.html' %}
+{% load static %}
+
+{% block headerTitle %}
+  Principal HQ
+{% endblock %}
+
+{% block style %}
+  <link rel="stylesheet" href="{% static 'css/principal-dashboard.css' %}?v=20251010">
+{% endblock %}
+
+{% block sidebarButtons %}
+  <div class="tdb-sidebar-section">
+    <span class="tdb-sidebar-heading">Staff Management</span>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-add-teacher">
+      <i class="fa-solid fa-user-plus"></i>
+      <span>Add Teacher</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-update-teacher">
+      <i class="fa-solid fa-user-gear"></i>
+      <span>Update Teacher</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-remove-teacher">
+      <i class="fa-solid fa-user-minus"></i>
+      <span>Remove Teacher</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-bulk-add-teacher">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>Bulk Add Teachers</span>
+    </button>
+  </div>
+
+  <div class="tdb-sidebar-section">
+    <span class="tdb-sidebar-heading">Student Management</span>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-add-student">
+      <i class="fa-solid fa-user-graduate"></i>
+      <span>Add Student</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-update-student">
+      <i class="fa-solid fa-user-pen"></i>
+      <span>Update Student</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-remove-student">
+      <i class="fa-solid fa-user-xmark"></i>
+      <span>Remove Student</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-bulk-add-student">
+      <i class="fa-solid fa-cloud-arrow-up"></i>
+      <span>Bulk Add Students</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-view-all">
+      <i class="fa-solid fa-users"></i>
+      <span>View Directory</span>
+    </button>
+  </div>
+
+  <div class="tdb-sidebar-section">
+    <span class="tdb-sidebar-heading">Campus Operations</span>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-add-event">
+      <i class="fa-solid fa-calendar-plus"></i>
+      <span>Add Event</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-delete-event">
+      <i class="fa-solid fa-calendar-xmark"></i>
+      <span>Delete Event</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-attendance-summary">
+      <i class="fa-solid fa-chart-column"></i>
+      <span>Attendance Summary</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-fee-status">
+      <i class="fa-solid fa-receipt"></i>
+      <span>Fee Status</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-send-attendance-mail">
+      <i class="fa-solid fa-envelope-circle-check"></i>
+      <span>Email Attendance</span>
+    </button>
+  </div>
+
+  <div class="tdb-sidebar-section">
+    <span class="tdb-sidebar-heading">Learning Hubs</span>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-forum">
+      <i class="fa-regular fa-comments"></i>
+      <span>Forum</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-practice-hub">
+      <i class="fa-solid fa-pen-ruler"></i>
+      <span>Practice Hub</span>
+    </button>
+    <button type="button" class="sidebar-button tdb-nav-item" data-target="section-competition-hub">
+      <i class="fa-solid fa-trophy"></i>
+      <span>Competition Hub</span>
+    </button>
+  </div>
+{% endblock %}
+
+{% block content %}
+  <section class="pd-hero">
+    <div class="pd-hero__content">
+      <span class="pd-chip">
+        <i class="fa-solid fa-school"></i>
+        Principal Dashboard
+      </span>
+      <h1 class="pd-hero__title">Lead your campus with clarity.</h1>
+      <p class="pd-hero__subtitle">
+        Manage staff, students, and learning hubs from one command centre. Every action stays synced without touching the backend logic.
+      </p>
+      <div class="pd-hero__actions">
+        <a href="{% url 'forum_home' %}" class="pd-btn pd-btn--primary">
+          <i class="fa-regular fa-comments"></i>
+          <span>Visit Forum</span>
+        </a>
+        <a href="{% url 'dashboard' %}" class="pd-btn pd-btn--ghost">
+          <i class="fa-solid fa-gauge"></i>
+          <span>Back to Dashboard</span>
+        </a>
+      </div>
+    </div>
+    <div class="pd-hero__stats">
+      <div class="pd-stat">
+        <span class="pd-stat__label">Staff Tools</span>
+        <span class="pd-stat__value">4</span>
+        <span class="pd-stat__hint">Onboard & update in clicks</span>
+      </div>
+      <div class="pd-stat">
+        <span class="pd-stat__label">Student Actions</span>
+        <span class="pd-stat__value">5</span>
+        <span class="pd-stat__hint">Admissions to audits</span>
+      </div>
+      <div class="pd-stat">
+        <span class="pd-stat__label">Learning Hubs</span>
+        <span class="pd-stat__value">3</span>
+        <span class="pd-stat__hint">Practice, compete, discuss</span>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-forum">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Q&A Forum</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Jump into discussions to guide teachers and learners or moderate threads when needed.
+        </p>
+      </header>
+      <div class="pd-card__actions">
+        <a href="{% url 'forum_home' %}" class="pd-btn pd-btn--primary">
+          <i class="fa-regular fa-comments"></i>
+          <span>Open Forum</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-view-all">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">View Directory</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Quickly list all students or teachers, filtered by class if required.
+        </p>
+      </header>
+      <form id="directoryForm" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid tdb-form-grid--sm">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="view_type">Choose list</label>
+            <select name="view_type" id="view_type" class="tdb-input" required>
+              <option value="">Select Type</option>
+              <option value="students">All Students</option>
+              <option value="teachers">All Teachers</option>
+            </select>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="view_standard">Class (optional)</label>
+            <input type="text" name="standard" id="view_standard" class="tdb-input" placeholder="Class (leave blank for all)">
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--primary">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>View records</span>
+          </button>
+        </div>
+      </form>
+      
+      <!-- Search Bar -->
+      <div class="tdb-card" style="margin: 20px 0; padding: 20px; display: none;" id="searchSection">
+        <div class="tdb-form-field" style="display: flex; gap: 10px; align-items: center;">
+          <input 
+            type="text" 
+            id="studentSearchInput" 
+            class="tdb-input" 
+            placeholder="Search by name or email..." 
+            style="flex: 1;"
+          >
+          <button id="studentSearchBtn" class="tdb-button tdb-button--primary">
+            <i class="fa-solid fa-search"></i> Search
+          </button>
+          <button id="clearSearchBtn" class="tdb-button tdb-button--secondary">
+            <i class="fa-solid fa-rotate-left"></i> Reset
+          </button>
+        </div>
+      </div>
+      
+      <!-- Results Section -->
+      <div id="resultsSection" class="pd-results students-list">
+        <!-- Results will be loaded here -->
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-add-teacher">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Add a Teacher</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Register a new educator with essential profile details.
+        </p>
+      </header>
+      <form method="post" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid tdb-form-grid--md">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="teacher_name">Name</label>
+            <input type="text" name="name" id="teacher_name" class="tdb-input" placeholder="Full name" required>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="teacher_email">Email</label>
+            <input type="email" name="email" id="teacher_email" class="tdb-input" placeholder="name@school.com" required>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="teacher_phone">Phone</label>
+            <input type="text" name="phone" id="teacher_phone" class="tdb-input" placeholder="Contact number" required>
+          </div>
+          <div class="tdb-form-field pd-inline-options">
+            <span class="tdb-field-label">Gender</span>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="m">
+              <span>Male</span>
+            </label>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="f">
+              <span>Female</span>
+            </label>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="o">
+              <span>Other</span>
+            </label>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="teacher_dob">Date of Birth</label>
+            <input type="date" name="dob" id="teacher_dob" class="tdb-input" required>
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--primary">
+            <i class="fa-solid fa-user-check"></i>
+            <span>Save teacher</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-add-student">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Add a Student</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Enrol a learner and assign their class and mentor teacher.
+        </p>
+      </header>
+      <form method="post" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid tdb-form-grid--md">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="student_name">Name</label>
+            <input type="text" name="name" id="student_name" class="tdb-input" placeholder="Full name" required>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="student_email">Email</label>
+            <input type="email" name="email" id="student_email" class="tdb-input" placeholder="name@student.com" required>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="student_phone">Phone</label>
+            <input type="text" name="phone" id="student_phone" class="tdb-input" placeholder="Contact number" required>
+          </div>
+          <div class="tdb-form-field pd-inline-options">
+            <span class="tdb-field-label">Gender</span>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="m">
+              <span>Male</span>
+            </label>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="f">
+              <span>Female</span>
+            </label>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="o">
+              <span>Other</span>
+            </label>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="student_class">Class</label>
+            <input type="text" name="class" id="student_class" class="tdb-input" placeholder="e.g., 10A" required>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label">Teacher Emails</label>
+            <div id="teacher-email-container">
+              <input type="email" name="teacher_emails[]" class="tdb-input"
+                     placeholder="teacher1@school.com" required>
+            </div>
+
+            <button type="button" id="add-teacher-field" class="tdb-button"
+                    style="margin-top: 6px; background-color: #6c63ff; color: white; border: none; padding: 5px 10px; border-radius: 4px;">
+              + Add another teacher
+            </button>
+
+            <small style="color:#888;">Click the button above to add more teachers.</small>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="student_dob">Date of Birth</label>
+            <input type="date" name="dob" id="student_dob" class="tdb-input" required>
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--primary">
+            <i class="fa-solid fa-user-plus"></i>
+            <span>Save student</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-bulk-add-student">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Bulk add students</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Upload a CSV, XLSX, or JSON file to onboard multiple learners in one go.
+        </p>
+      </header>
+      <form method="post" enctype="multipart/form-data" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid tdb-form-grid--sm">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="bulk_student_file">Upload file</label>
+            <input type="file" name="file" id="bulk_student_file" class="tdb-input">
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="bulk_student_type">File type</label>
+            <select name="file_type" id="bulk_student_type" class="tdb-input">
+              <option value="csv">CSV</option>
+              <option value="xlsx">Excel (.xlsx)</option>
+              <option value="json">JSON</option>
+            </select>
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--primary">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Upload file</span>
+          </button>
+        </div>
+        <p class="tdb-note">
+          Headers required: <code>name, email, phoneno, gender, standard, teacher_email, dob(YYYY-MM-DD)</code>
+        </p>
+      </form>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-bulk-add-teacher">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Bulk add teachers</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Upload a CSV to create multiple teacher accounts instantly.
+        </p>
+      </header>
+      <div class="tdb-card-content">
+        <form id="bulk-teacher-form" enctype="multipart/form-data" class="tdb-form pd-form">
+          {% csrf_token %}
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="bulk_teacher_file">Upload CSV file</label>
+            <input type="file" name="file" id="bulk_teacher_file" class="tdb-input" accept=".csv" required>
+          </div>
+          <div class="tdb-form-actions">
+            <button type="submit" class="pd-btn pd-btn--primary">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>Upload teachers</span>
+            </button>
+            <a href="{% static 'examples/teachers-template.csv' %}" class="pd-btn pd-btn--ghost" download>
+              <i class="fa-solid fa-download"></i>
+              <span>Download template</span>
+            </a>
+          </div>
+        </form>
+        <div id="bulk-teacher-result" class="tdb-upload-result"></div>
+        <p class="tdb-note">
+          Required columns: <code>name, email, phone, gender, date_of_birth, password(optional)</code>
+        </p>
+      </div>
+    </div>
+  </section>
+  <section class="content-section tdb-section section-remove-student">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Remove a student</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Remove student records by confirming their email (and optionally name).
+        </p>
+      </header>
+      <form method="post" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid tdb-form-grid--sm">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="remove_student_email">Email</label>
+            <input type="email" name="email" id="remove_student_email" class="tdb-input" placeholder="student@school.com">
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="remove_student_name">Name (optional)</label>
+            <input type="text" name="name" id="remove_student_name" class="tdb-input" placeholder="Full name">
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--danger">
+            <i class="fa-solid fa-user-minus"></i>
+            <span>Remove student</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-remove-teacher">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Remove a teacher</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Confirm staff departures by removing their access.
+        </p>
+      </header>
+      <form method="post" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid tdb-form-grid--sm">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="remove_teacher_email">Email</label>
+            <input type="email" name="email" id="remove_teacher_email" class="tdb-input" placeholder="teacher@school.com">
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="remove_teacher_name">Name (optional)</label>
+            <input type="text" name="name" id="remove_teacher_name" class="tdb-input" placeholder="Full name">
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--danger">
+            <i class="fa-solid fa-user-minus"></i>
+            <span>Remove teacher</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-update-student">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Update student details</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Adjust contact information, class assignments, or mentor linkage.
+        </p>
+      </header>
+      <form method="post" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="update_student_email">Email (unchanged)</label>
+            <input type="email" name="email" id="update_student_email" class="tdb-input" placeholder="student@school.com" required>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="update_student_username">New username</label>
+            <input type="text" name="username" id="update_student_username" class="tdb-input" placeholder="Optional">
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="update_student_phone">New phone</label>
+            <input type="text" name="phoneno" id="update_student_phone" class="tdb-input" placeholder="Optional">
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="update_student_standard">New class</label>
+            <input type="text" name="standard" id="update_student_standard" class="tdb-input" placeholder="Optional">
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="update_student_teacher">New teacher email</label>
+            <input type="email" name="teacher_email" id="update_student_teacher" class="tdb-input" placeholder="Optional">
+          </div>
+          <div class="tdb-form-field pd-inline-options">
+            <span class="tdb-field-label">Gender</span>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="m">
+              <span>Male</span>
+            </label>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="f">
+              <span>Female</span>
+            </label>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="o">
+              <span>Other</span>
+            </label>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="update_student_dob">Date of birth</label>
+            <input type="date" name="dob" id="update_student_dob" class="tdb-input" required>
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--primary">
+            <i class="fa-solid fa-user-pen"></i>
+            <span>Update student</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-update-teacher">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Update teacher details</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Refresh staff contact information or profile fields.
+        </p>
+      </header>
+      <form method="post" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="update_teacher_email">Email (unchanged)</label>
+            <input type="email" name="email" id="update_teacher_email" class="tdb-input" placeholder="teacher@school.com" required>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="update_teacher_username">New username</label>
+            <input type="text" name="username" id="update_teacher_username" class="tdb-input" placeholder="Optional">
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="update_teacher_phone">New phone</label>
+            <input type="text" name="phoneno" id="update_teacher_phone" class="tdb-input" placeholder="Optional">
+          </div>
+          <div class="tdb-form-field pd-inline-options">
+            <span class="tdb-field-label">Gender</span>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="m">
+              <span>Male</span>
+            </label>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="f">
+              <span>Female</span>
+            </label>
+            <label class="pd-radio">
+              <input type="radio" name="gender" value="o">
+              <span>Other</span>
+            </label>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="update_teacher_dob">Date of birth</label>
+            <input type="date" name="dob" id="update_teacher_dob" class="tdb-input" required>
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--primary">
+            <i class="fa-solid fa-user-pen"></i>
+            <span>Update teacher</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-add-event">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Add campus event</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Share upcoming milestones, workshops, or celebrations with the community.
+        </p>
+      </header>
+      <form id="eventForm" method="post" enctype="multipart/form-data" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid tdb-form-grid--md">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="eventName">Event name</label>
+            <input type="text" id="eventName" name="eventName" class="tdb-input" required>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="description">Description</label>
+            <textarea id="description" name="description" class="tdb-input" rows="4"></textarea>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="date">Event date</label>
+            <input type="date" id="date" name="date" class="tdb-input" required>
+          </div>
+          <div class="tdb-form-field">
+            <label class="tdb-field-label">Image (optional)</label>
+            <label for="imageUpload" class="pd-upload upload-label">
+              <i class="fa-solid fa-cloud-arrow-up"></i>
+              <span>Click to upload image</span>
+            </label>
+            <input type="file" id="imageUpload" name="image" accept="image/*" hidden>
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--primary">
+            <i class="fa-solid fa-calendar-plus"></i>
+            <span>Save event</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-delete-event">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Delete event</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Remove a published event from the school calendar.
+        </p>
+      </header>
+      <form method="post" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-field">
+          <label class="tdb-field-label" for="event-select">Select event</label>
+          <select name="event" id="event-select" class="tdb-input event-select"></select>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--danger">
+            <i class="fa-solid fa-trash"></i>
+            <span>Delete event</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </section>
+  <section class="content-section tdb-section section-attendance-summary">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Attendance summary</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Generate a quick snapshot of attendance by class.
+        </p>
+      </header>
+      <form method="post" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid tdb-form-grid--sm">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="attendance_class">Class (optional)</label>
+            <input type="text" name="class" id="attendance_class" class="tdb-input" placeholder="e.g., 9B">
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--primary">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Get summary</span>
+          </button>
+        </div>
+      </form>
+      <div class="pd-results attendance-summary students-list"></div>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-fee-status">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Fee status</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Check outstanding or cleared fees for any class.
+        </p>
+      </header>
+      <form method="post" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid tdb-form-grid--sm">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="fee_class">Class (optional)</label>
+            <input type="text" name="class" id="fee_class" class="tdb-input" placeholder="e.g., 11A">
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--primary">
+            <i class="fa-solid fa-receipt"></i>
+            <span>Check fee status</span>
+          </button>
+        </div>
+      </form>
+      <div class="pd-results students-list"></div>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-send-attendance-mail">
+    <div class="tdb-card pd-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Send monthly attendance mail</h2>
+        <p class="tdb-section-subtitle tdb-subheading">
+          Email the latest attendance snapshot to families by class or to the entire school.
+        </p>
+      </header>
+      <form method="post" class="tdb-form pd-form">
+        {% csrf_token %}
+        <div class="tdb-form-grid tdb-form-grid--sm">
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="attendance_mail_class">Class (optional)</label>
+            <input type="text" name="class" id="attendance_mail_class" class="tdb-input" placeholder="Leave blank for all classes">
+          </div>
+        </div>
+        <div class="tdb-form-actions">
+          <button type="submit" class="pd-btn pd-btn--primary">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Send attendance mail</span>
+          </button>
+        </div>
+      </form>
+      <div class="pd-results mail-status"></div>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-practice-hub">
+    <div class="pd-hub-card pd-hub-card--practice">
+      <div class="pd-hub-card__body">
+        <span class="pd-chip pd-chip--light">
+          <i class="fa-solid fa-pen-ruler"></i>
+          Practice Hub Management
+        </span>
+        <h2>Keep the question bank exam-ready</h2>
+        <p>Update, create, or import practice questions so every class finds relevant drills.</p>
+        <div class="pd-link-grid">
+          <a href="{% url 'practicehub:manage_questions' %}" class="pd-link-card">
+            <i class="fa-solid fa-list-check"></i>
+            <span>Manage questions</span>
+          </a>
+          <a href="{% url 'practicehub:add_question' %}" class="pd-link-card">
+            <i class="fa-solid fa-square-plus"></i>
+            <span>Add question</span>
+          </a>
+          <a href="{% url 'practicehub:bulk_upload' %}" class="pd-link-card">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Bulk upload</span>
+          </a>
+          <a href="{% url 'practicehub:bulk_template' %}" class="pd-link-card">
+            <i class="fa-solid fa-file-arrow-down"></i>
+            <span>Download template</span>
+          </a>
+        </div>
+      </div>
+      <div class="pd-hub-card__visual">
+        <i class="fa-solid fa-chart-simple"></i>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section tdb-section section-competition-hub">
+    <div class="pd-hub-card pd-hub-card--competition">
+      <div class="pd-hub-card__body">
+        <span class="pd-chip pd-chip--dark">
+          <i class="fa-solid fa-trophy"></i>
+          Competition Hub Management
+        </span>
+        <h2>Power competitive prep content</h2>
+        <p>Control curated question banks for JEE, NEET, CUET, and more from a single panel.</p>
+        <div class="pd-link-grid">
+          <a href="{% url 'competitionhub:manage_questions' %}" class="pd-link-card">
+            <i class="fa-solid fa-database"></i>
+            <span>Manage competition questions</span>
+          </a>
+          <a href="{% url 'competitionhub:add_question' %}" class="pd-link-card">
+            <i class="fa-solid fa-star"></i>
+            <span>Add competition question</span>
+          </a>
+          <a href="{% url 'competitionhub:bulk_upload' %}" class="pd-link-card">
+            <i class="fa-solid fa-cloud-arrow-up"></i>
+            <span>Bulk upload</span>
+          </a>
+          <a href="{% url 'competitionhub:bulk_template' %}" class="pd-link-card">
+            <i class="fa-solid fa-file-arrow-down"></i>
+            <span>Download template</span>
+          </a>
+        </div>
+      </div>
+      <div class="pd-hub-card__visual pd-hub-card__visual--alt">
+        <i class="fa-solid fa-ranking-star"></i>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block script %}
+  <script src="{% static 'js/schools/dash-principal.js' %}?v=2"></script>
+  <script src="{% static 'js/schools/dash-nav.js' %}?v=2"></script>
+{% endblock %}

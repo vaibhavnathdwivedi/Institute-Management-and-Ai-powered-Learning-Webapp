@@ -1,0 +1,155 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block pageTitle %}{% endblock pageTitle %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/theme-v2.css' %}?v=20251015">
+    <link rel="stylesheet" href="{% static 'css/accounts/base.css' %}?v=20251015">
+    <link rel="stylesheet" href="{% static 'css/accounts/form.css' %}?v=20251015">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body class="auth-body">
+    <div class="auth-background" aria-hidden="true">
+        <div class="auth-gradient"></div>
+        <div class="auth-glow auth-glow--one"></div>
+        <div class="auth-glow auth-glow--two"></div>
+        <div class="auth-orbit auth-orbit--one"></div>
+        <div class="auth-orbit auth-orbit--two"></div>
+        <div class="auth-particles">
+            <span></span><span></span><span></span><span></span><span></span>
+        </div>
+    </div>
+
+    <div class="auth-wrapper">
+        <header class="auth-header">
+            <nav class="auth-nav">
+                <a class="auth-logo" href="/">
+                    <img src="{% static 'images/logos/THT Learnify Logo.png' %}" alt="THT Learnify Logo">
+                    <span>THT Learnify</span>
+                </a>
+                <button class="auth-nav-toggle" aria-expanded="false" aria-controls="auth-nav-links">
+                    <span class="auth-nav-toggle-label">Menu</span>
+                    <span class="auth-nav-toggle-icon"><i class="fa-solid fa-bars"></i></span>
+                </button>
+                <div class="auth-nav-links" id="auth-nav-links">
+                    <a href="/#hero">Home</a>
+                    <a href="/#features">Features</a>
+                    <a href="/#trust">Why Choose Us</a>
+                    <a href="/#contact">Contact</a>
+                    <a href="/accounts/login" class="auth-nav-login">Login</a>
+                </div>
+            </nav>
+        </header>
+
+        <main class="auth-main">
+            <section class="auth-card" data-tilt>
+                <div class="auth-card-surface"></div>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <div class="auth-card-header">
+                        <h1 class="auth-card-title">{% block formTitle %}{% endblock formTitle %}</h1>
+                        {% block formSubtitle %}
+                        <p class="auth-card-subtitle">Sign in to continue with your personalised learning dashboard.</p>
+                        {% endblock formSubtitle %}
+                    </div>
+                    <div class="auth-card-fields">
+                        {% block fields %}{% endblock fields %}
+                    </div>
+                    <div class="auth-card-footer">
+                        {% block formFooter %}{% endblock formFooter %}
+                    </div>
+                </form>
+            </section>
+
+            <aside class="auth-aside">
+                {% block asidePanel %}
+                <div class="auth-aside-chip">THE HOME TUITIONS - LEARN &amp; EARN</div>
+                <h2 class="auth-aside-title">Transparent learning, powered by AI.</h2>
+                <p class="auth-aside-text">
+                    Keep parents, students, and tutors aligned with daily progress updates, adaptive assessments, and instant feedback loops.
+                </p>
+                <ul class="auth-aside-list">
+                    <li><i class="fa-solid fa-bolt"></i> Smart dashboards with subject-wise momentum.</li>
+                    <li><i class="fa-solid fa-shield-check"></i> Secure sign-in backed by The Home Tuitions network.</li>
+                    <li><i class="fa-solid fa-gem"></i> Gamified journeys and competition hubs to keep learners moving.</li>
+                </ul>
+                {% endblock asidePanel %}
+            </aside>
+        </main>
+    </div>
+
+    <div class="auth-mobile-nav" aria-hidden="true">
+        <div class="auth-mobile-nav-inner">
+            <a href="/#hero">Home</a>
+            <a href="/#features">Features</a>
+            <a href="/#trust">Why Choose Us</a>
+            <a href="/#contact">Contact</a>
+            <a href="/accounts/login" class="auth-nav-login">Login</a>
+        </div>
+    </div>
+
+    <script>
+        const navToggle = document.querySelector('.auth-nav-toggle');
+        const mobileNav = document.querySelector('.auth-mobile-nav');
+        const body = document.body;
+
+        if (navToggle && mobileNav) {
+            navToggle.addEventListener('click', () => {
+                const expanded = navToggle.getAttribute('aria-expanded') === 'true';
+                navToggle.setAttribute('aria-expanded', String(!expanded));
+                mobileNav.classList.toggle('is-open');
+                body.classList.toggle('auth-no-scroll', !expanded);
+            });
+
+            mobileNav.querySelectorAll('a').forEach(link => {
+                link.addEventListener('click', () => {
+                    mobileNav.classList.remove('is-open');
+                    navToggle.setAttribute('aria-expanded', 'false');
+                    body.classList.remove('auth-no-scroll');
+                });
+            });
+        }
+
+        const authCard = document.querySelector('[data-tilt]');
+        const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
+        if (authCard && !isCoarsePointer) {
+            window.addEventListener('pointermove', (event) => {
+                const bounds = authCard.getBoundingClientRect();
+                const offsetX = event.clientX - bounds.left;
+                const offsetY = event.clientY - bounds.top;
+                const rotateY = (offsetX / bounds.width - 0.5) * 10;
+                const rotateX = (0.5 - offsetY / bounds.height) * 6;
+                authCard.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+            });
+
+            authCard.addEventListener('mouseleave', () => {
+                authCard.style.transform = 'rotateX(0deg) rotateY(0deg)';
+            });
+        }
+
+        const particles = document.querySelectorAll('.auth-particles span');
+        if (particles.length) {
+            particles.forEach((particle, index) => {
+                particle.style.setProperty('--index', index);
+            });
+        }
+
+        const passwordToggles = document.querySelectorAll('[data-password-toggle]');
+        passwordToggles.forEach(toggle => {
+            const input = toggle.closest('.auth-input')?.querySelector('input');
+            if (!input) return;
+            toggle.addEventListener('click', () => {
+                const isPassword = input.getAttribute('type') === 'password';
+                input.setAttribute('type', isPassword ? 'text' : 'password');
+                toggle.innerHTML = isPassword ? '<i class="fa-solid fa-eye-slash"></i>' : '<i class="fa-solid fa-eye"></i>';
+                toggle.setAttribute('aria-pressed', String(isPassword));
+            });
+        });
+    </script>
+</body>
+</html>

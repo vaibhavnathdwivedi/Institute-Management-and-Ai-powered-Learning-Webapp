@@ -1,0 +1,741 @@
+{% extends 'schools/base-v2.html' %}
+{% load static %}
+
+{% block headerTitle %}
+  Hi {% if user.first_name %}{{ user.first_name|capfirst }}{% elif user.get_full_name %}{{ user.get_full_name }}{% else %}{{ user.username }}{% endif %}
+{% endblock %}
+
+{% block sidebarButtons %}
+  <button type="button" class="sidebar-button tdb-nav-item" data-target="section-forum">
+    <i class="fa-regular fa-comments"></i>
+    <span>Q&A Forum</span>
+  </button>
+  <button type="button" class="sidebar-button tdb-nav-item" data-target="section-make-assessment">
+    <i class="fa-solid fa-wand-magic-sparkles"></i>
+    <span>Generate Assessment</span>
+  </button>
+  <button type="button" class="sidebar-button tdb-nav-item" data-target="section-make-competition-assessment">
+    <i class="fa-solid fa-trophy"></i>
+    <span>Generate Competition Assessment</span>
+  </button>
+  <button type="button" class="sidebar-button tdb-nav-item" data-target="section-create-assessment">
+    <i class="fa-regular fa-file-lines"></i>
+    <span>Create Assessment</span>
+  </button>
+  <button type="button" class="sidebar-button sb-see-assessment-results tdb-nav-item" data-target="section-see-assessment-results">
+    <i class="fa-solid fa-chart-line"></i>
+    <span>See Assessment Results</span>
+  </button>
+  <button type="button" class="sidebar-button sb-see-assessment tdb-nav-item" data-target="section-see-assessment">
+    <i class="fa-solid fa-list-check"></i>
+    <span>See Assessments</span>
+  </button>
+  <button type="button" class="sidebar-button sb-see-assessment-comp tdb-nav-item" data-target="section-see-assessment-comp">
+    <i class="fa-solid fa-medal"></i>
+    <span>See Competition Assessments</span>
+  </button>
+  <button type="button" class="sidebar-button tdb-nav-item" data-target="section-fee-status-update">
+    <i class="fa-solid fa-money-bill-trend-up"></i>
+    <span>Fee Status Update</span>
+  </button>
+  <button type="button" class="sidebar-button tdb-nav-item" data-target="section-progress-tracking">
+    <i class="fa-solid fa-chart-line"></i>
+    <span>Progress Tracking</span>
+  </button>
+  <button type="button" class="sidebar-button tdb-nav-item" data-target="section-fee-status-check">
+    <i class="fa-regular fa-credit-card"></i>
+    <span>Fee Status Check</span>
+  </button>
+  <button type="button" class="sidebar-button tdb-nav-item" data-target="section-add-attendance">
+    <i class="fa-regular fa-calendar-check"></i>
+    <span>Add Attendance</span>
+  </button>
+  <button type="button" class="sidebar-button tdb-nav-item" data-target="section-attendance-summary">
+    <i class="fa-solid fa-chart-pie"></i>
+    <span>Attendance Summary</span>
+  </button>
+{% endblock %}
+
+{% block content %}
+  {% with user.first_name|default:user.get_full_name|default:user.username as display_name %}
+    {% with students|length as student_total %}
+        {% with unique_standards|length as standard_total %}
+  <section class="tdb-hero-block tdb-section">
+    <div class="ui-hero">
+      <span class="ui-hero__eyebrow">
+        <i class="fa-solid fa-chalkboard-user"></i>
+        Teaching Pulse
+      </span>
+      <h1 class="ui-hero__title">Welcome back, {{ display_name|capfirst }}!</h1>
+      <p class="ui-hero__subtitle">
+        You're supporting {{ student_total }} learners across {{ standard_total }} grade bands{% if school and school.schoolName %} at {{ school.schoolName }}{% endif %}.
+        Launch an assessment or check progress to keep everyone moving forward.
+      </p>
+      <div class="ui-hero__actions">
+        <button type="button" class="ui-btn ui-btn-primary js-nav-jump" data-target="section-make-assessment">
+          <i class="fa-solid fa-wand-magic-sparkles"></i>
+          <span>Launch AI Assessment</span>
+        </button>
+        <button type="button" class="ui-btn ui-btn-secondary js-nav-jump" data-target="section-progress-tracking">
+          <i class="fa-solid fa-chart-line"></i>
+          <span>Track Progress</span>
+        </button>
+        <a href="{% url 'forum_home' %}" class="ui-btn ui-btn-ghost">
+          <i class="fa-regular fa-comments"></i>
+          <span>Visit Forum</span>
+        </a>
+      </div>
+      <div class="ui-hero__metrics">
+        <div class="ui-hero__metric-card">
+          <span class="ui-hero__metric-label">Learners</span>
+          <span class="ui-hero__metric-value js-count" data-count="{{ student_total|default:0 }}" data-suffix="">0</span>
+          <span class="ui-metric-trend">Assigned students</span>
+        </div>
+        <div class="ui-hero__metric-card">
+          <span class="ui-hero__metric-label">Grade Bands</span>
+          <span class="ui-hero__metric-value js-count" data-count="{{ standard_total|default:0 }}" data-suffix="">0</span>
+          <span class="ui-metric-trend">Active standards</span>
+        </div>
+        <div class="ui-hero__metric-card">
+          <span class="ui-hero__metric-label">Last Login</span>
+          <span class="ui-hero__metric-value">
+            {% if user.last_login %}
+              {{ user.last_login|date:"M d, Y" }}
+            {% else %}
+              Just now
+            {% endif %}
+          </span>
+          <span class="ui-metric-trend">Stay in sync</span>
+        </div>
+      </div>
+      {% if unique_standards %}
+        <div class="tdb-hero-tags ui-tag-cloud" aria-label="Active grade bands">
+          {% for standard in unique_standards|slice:":5" %}
+            <span class="ui-chip">
+              <i class="fa-solid fa-layer-group"></i>
+              Grade {{ standard }}
+            </span>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+  </section>
+        {% endwith %}
+      {% endwith %}
+  {% endwith %}
+
+  <section class="content-section section-forum tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Q&A Forum</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Stay connected with your students and moderate discussions in real-time.</p>
+      </header>
+      <div class="tdb-card-content">
+        <div class="forum-info">
+          <p class="tdb-feature-text">Answer student questions and help them learn. As a teacher, you can provide detailed explanations and moderate discussions.</p>
+        </div>
+        <div class="forum-links">
+          <a href="{% url 'forum_home' %}" class="tdb-btn tdb-btn-primary tdb-enhanced-btn">
+            <i class="fa-regular fa-comments"></i>
+            <span>Go to Forum</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-progress-tracking tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Progress Tracking</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Select a student to view their Assessment Results dashboard.</p>
+      </header>
+      <div class="tdb-card-content">
+        <form method="get" class="tdb-form" id="progress-tracking-form">
+          {% csrf_token %}
+          <div class="tdb-form-grid tdb-form-grid--sm">
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Student</span>
+              <select name="student_id" id="pt-student-select" required>
+                <option value="">Select Student</option>
+              </select>
+            </div>
+            <div class="tdb-form-field tdb-form-field--auto">
+              <button type="submit" class="tdb-btn tdb-btn-primary tdb-enhanced-btn">Load Progress</button>
+            </div>
+          </div>
+        </form>
+
+        <div class="pt-results" data-empty="Choose a student to see their analytics.">
+          <div class="sdb-summary-section">
+            <div class="sdb-summary-header">
+              <h3 class="sdb-summary-title">Performance Overview</h3>
+              <p class="sdb-summary-subtitle">Key metrics and achievements at a glance</p>
+            </div>
+            <div class="sdb-summary-grid">
+              <div class="sdb-summary-card sdb-primary">
+                <div class="sdb-summary-icon"><i class="fa-solid fa-trophy"></i></div>
+                <div class="sdb-summary-content">
+                  <span class="sdb-summary-value" id="pt-total-sessions">0</span>
+                  <span class="sdb-summary-label">Total Sessions</span>
+                  <div class="sdb-summary-trend"><i class="fa-solid fa-chart-line-up"></i><span>Active Learning</span></div>
+                </div>
+              </div>
+              <div class="sdb-summary-card sdb-success">
+                <div class="sdb-summary-icon"><i class="fa-solid fa-bullseye"></i></div>
+                <div class="sdb-summary-content">
+                  <span class="sdb-summary-value" id="pt-overall-accuracy">0%</span>
+                  <span class="sdb-summary-label">Overall Accuracy</span>
+                  <div class="sdb-summary-trend"><i class="fa-solid fa-chart-line"></i><span>Performance</span></div>
+                </div>
+              </div>
+              <div class="sdb-summary-card sdb-info">
+                <div class="sdb-summary-icon"><i class="fa-solid fa-clock"></i></div>
+                <div class="sdb-summary-content">
+                  <span class="sdb-summary-value" id="pt-avg-time">0s</span>
+                  <span class="sdb-summary-label">Avg Response Time</span>
+                  <div class="sdb-summary-trend"><i class="fa-solid fa-gauge-high"></i><span>Speed</span></div>
+                </div>
+              </div>
+              <div class="sdb-summary-card sdb-warning">
+                <div class="sdb-summary-icon"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="sdb-summary-content">
+                  <span class="sdb-summary-value" id="pt-improvement">0%</span>
+                  <span class="sdb-summary-label">Performance Trend</span>
+                  <div class="sdb-summary-trend"><i class="fa-solid fa-arrow-up"></i><span>Trend</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="sdb-history-section">
+            <div class="sdb-history-header">
+              <h3 class="sdb-history-title">Recent Activity</h3>
+              <p class="sdb-history-subtitle">Detailed session history with performance indicators</p>
+            </div>
+            <div class="sdb-charts-grid">
+              <div class="sdb-chart-card">
+                <h4 class="sdb-chart-title">Score Trend (Last 10)</h4>
+                <canvas id="pt-trend-chart" height="140"></canvas>
+              </div>
+              <div class="sdb-chart-card">
+                <h4 class="sdb-chart-title">Subject Accuracy</h4>
+                <canvas id="pt-subject-chart" height="140"></canvas>
+              </div>
+              <div class="sdb-chart-card">
+                <h4 class="sdb-chart-title">Question Type Accuracy</h4>
+                <canvas id="pt-qtype-chart" height="140"></canvas>
+              </div>
+            </div>
+            <div class="sdb-table-container">
+              <table class="sdb-professional-table" id="pt-recent-table">
+                <thead>
+                  <tr>
+                    <th><i class="fa-solid fa-calendar"></i> Date & Time</th>
+                    <th><i class="fa-solid fa-layer-group"></i> Session Type</th>
+                    <th><i class="fa-solid fa-book"></i> Subject/Exam</th>
+                    <th><i class="fa-solid fa-tag"></i> Topic</th>
+                    <th><i class="fa-solid fa-star"></i> Score</th>
+                    <th><i class="fa-solid fa-clock"></i> Duration</th>
+                    <th><i class="fa-solid fa-eye"></i> Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-make-assessment tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Generate Assessment</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Craft a tailored assessment by choosing standards, difficulty, and format.</p>
+      </header>
+      <div class="tdb-card-content">
+        <form method="post" class="tdb-form">
+          {% csrf_token %}
+          <div class="tdb-form-grid">
+            <div class="tdb-form-field tdb-form-field--wide">
+              <span class="tdb-field-label">Assessment Name</span>
+              <input type="text" name="assessment_name" placeholder="Assessment Name" />
+            </div>
+            <div class="tdb-form-field tdb-form-field--wide">
+              <span class="tdb-field-label">Context</span>
+              <textarea name="description" placeholder="( Subject / chapter name / Board)"></textarea>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Class</span>
+              <select name="standard">
+                <option value="">Select Class</option>
+                {% for standard in unique_standards %}
+                <option value="{{ standard }}">{{ standard }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Due Date</span>
+              <div class="input-date">
+                <input type="date" name="due_date" />
+              </div>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Max Time (minutes)</span>
+              <input type="number" name="max_time" placeholder="Max Time (minutes)" min="45" step="30" />
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Question Type</span>
+              <select name="question_types">
+                <option value="">Select Question Type</option>
+                <option value="MCQ">MCQ</option>
+                <option value="Written">Written</option>
+                <option value="Mix">Mix</option>
+              </select>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Difficulty</span>
+              <select name="difficulty">
+                <option value="">Select Difficulty</option>
+                <option value="expert">Expert</option>
+                <option value="hard">Hard</option>
+                <option value="moderate">Moderate</option>
+                <option value="easy">Easy</option>
+              </select>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Number of Questions</span>
+              <input type="number" name="num_questions" placeholder="Number of Questions (max:30)" min="1" max="30" />
+            </div>
+          </div>
+          <div class="tdb-form-actions">
+            <button type="submit" class="tdb-btn tdb-btn-primary tdb-enhanced-btn generate-assessment-button">Generate</button>
+            <button type="button" class="tdb-btn tdb-btn-secondary confirm-assessment-button">Confirm</button>
+          </div>
+          <div class="preview">
+            <div class="assessment-container">
+              <div class="assessment-info"></div>
+              <div id="questions-container"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-make-competition-assessment tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Generate Competition Assessment</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Design assessments aligned to major competitive exams.</p>
+      </header>
+      <div class="tdb-card-content">
+        <form method="post" class="tdb-form">
+          {% csrf_token %}
+          <div class="tdb-form-grid">
+            <div class="tdb-form-field tdb-form-field--wide">
+              <span class="tdb-field-label">Assessment Name</span>
+              <input type="text" name="assessment_name" placeholder="Assessment Name" />
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Class</span>
+              <select name="standard">
+                <option value="">Select Class</option>
+                {% for standard in unique_standards %}
+                <option value="{{ standard }}">{{ standard }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Competition Type</span>
+              <select name="competition_type">
+                <option value="">Select Competition Type</option>
+                <option value="CUET">CUET</option>
+                <option value="JEE_MAINS">JEE Mains</option>
+                <option value="JEE_ADVANCE">JEE Advance</option>
+                <option value="NEET">NEET</option>
+                <option value="NDA">NDA</option>
+                <option value="CLAT">CLAT</option>
+                <option value="OLYMPIAD">Olympiad</option>
+                <option value="CA">CA</option>
+                <option value="CSEET">CSEET</option>
+              </select>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Subject</span>
+              <input type="text" name="subject" placeholder="Subject" />
+            </div>
+            <div class="tdb-form-field tdb-form-field--inline">
+              <span class="tdb-field-label">Full Syllabus</span>
+              <div class="input-radio">
+                <label><input type="radio" name="fullSyllabus" value="y" /> Yes</label>
+                <label><input type="radio" name="fullSyllabus" value="n" checked /> No</label>
+              </div>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Topic</span>
+              <input type="text" name="topic" placeholder="Topic" />
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Due Date</span>
+              <div class="input-date">
+                <input type="date" name="due_date" />
+              </div>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Max Time (minutes)</span>
+              <input type="number" name="max_time" placeholder="Max Time (minutes)" min="45" step="30" />
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Question Type</span>
+              <select name="question_types">
+                <option value="">Select Question Type</option>
+                <option value="MCQ">MCQ</option>
+                <option value="Written">Written</option>
+                <option value="Mix">Mix</option>
+              </select>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Difficulty</span>
+              <select name="difficulty">
+                <option value="">Select Difficulty</option>
+                <option value="expert">Expert</option>
+                <option value="hard">Hard</option>
+                <option value="moderate">Moderate</option>
+                <option value="easy">Easy</option>
+              </select>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Number of Questions</span>
+              <input type="number" name="num_questions" placeholder="Number of Questions (max:30)" min="1" max="30" />
+            </div>
+          </div>
+          <div class="tdb-form-actions">
+            <button type="submit" class="tdb-btn tdb-btn-primary tdb-enhanced-btn generate-assessment-button-comp">Generate</button>
+            <button type="button" class="tdb-btn tdb-btn-secondary confirm-assessment-button-comp">Confirm</button>
+          </div>
+          <div class="preview">
+            <div class="assessment-container assessment-container-comp">
+              <div class="assessment-info assessment-info-comp"></div>
+              <div id="questions-container-comp"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-create-assessment tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Create Assessment</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Build an assessment manually with your own questions.</p>
+      </header>
+      <div class="tdb-card-content">
+        <form method="post" class="tdb-form">
+          {% csrf_token %}
+          <div class="tdb-form-grid">
+            <div class="tdb-form-field tdb-form-field--wide">
+              <span class="tdb-field-label">Assessment Name</span>
+              <input type="text" name="assessment_name" placeholder="Assessment Name" />
+            </div>
+            <div class="tdb-form-field tdb-form-field--wide">
+              <span class="tdb-field-label">Context</span>
+              <textarea name="description" placeholder="( Subject / chapter name / Board)"></textarea>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Class</span>
+              <select name="standard">
+                <option value="">Select Class</option>
+                {% for standard in unique_standards %}
+                <option value="{{ standard }}">{{ standard }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Due Date</span>
+              <div class="input-date">
+                <input type="date" name="due_date" />
+              </div>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Max Time (minutes)</span>
+              <input type="number" name="max_time" placeholder="Max Time (minutes)" min="45" step="30" />
+            </div>
+          </div>
+          <div class="tdb-form-actions">
+            <button type="submit" class="tdb-btn tdb-btn-primary tdb-enhanced-btn create-assessment-button">Create</button>
+            <button type="button" class="tdb-btn tdb-btn-secondary confirm-create-assessment-button">Confirm</button>
+          </div>
+          <div class="preview">
+            <div class="assessment-container">
+              <div id="questions-container-create"></div>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-see-assessment tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">See Assessments</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Review recently generated assessments and preview questions.</p>
+      </header>
+      <div class="tdb-card-content">
+        <div class="tdb-panel-grid">
+          <div class="tdb-panel-col">
+            <div class="tdb-collection-head">
+              <h3 class="tdb-collection-title">Assigned Assessments</h3>
+              <p class="tdb-collection-copy">Pick an assessment to preview and manage actions.</p>
+            </div>
+            <div class="see-assessment-container tdb-collection-list" data-empty="No assessments yet. Generate an assessment to see it here."></div>
+          </div>
+          <div class="tdb-panel-col tdb-panel-preview">
+            <div class="tdb-collection-head">
+              <h3 class="tdb-collection-title">Preview</h3>
+              <p class="tdb-collection-copy">Selected assessment renders here with full detail.</p>
+            </div>
+            <div id="preview-assessment" class="tdb-preview" data-empty="Select an assessment to preview its questions."></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-see-assessment-comp tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">See Competition Assessments</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Track competition-focused practice sets and turn insights into action.</p>
+      </header>
+      <div class="tdb-card-content">
+        <div class="tdb-panel-grid">
+          <div class="tdb-panel-col">
+            <div class="tdb-collection-head">
+              <h3 class="tdb-collection-title">Competition Library</h3>
+              <p class="tdb-collection-copy">Browse competition-ready assessments and manage them at a glance.</p>
+            </div>
+            <div class="see-assessment-container-comp tdb-collection-list" data-empty="No competition assessments yet. Generate one to populate this list."></div>
+          </div>
+          <div class="tdb-panel-col tdb-panel-preview">
+            <div class="tdb-collection-head">
+              <h3 class="tdb-collection-title">Preview</h3>
+              <p class="tdb-collection-copy">Select an assessment to inspect the questions instantly.</p>
+            </div>
+            <div id="preview-assessment-comp" class="tdb-preview" data-empty="Pick an assessment from the left to preview its questions."></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-see-assessment-results tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">See Assessment Results</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Monitor student performance across your assessments.</p>
+      </header>
+      <div class="tdb-card-content">
+        <form class="tdb-form">
+          {% csrf_token %}
+          <div class="tdb-form-grid tdb-form-grid--sm">
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Assessment</span>
+              <select name="assessment-id">
+                <option value="">Select Assessment</option>
+              </select>
+            </div>
+            <div class="tdb-form-field tdb-form-field--auto">
+              <button type="submit" class="tdb-btn tdb-btn-primary tdb-enhanced-btn">Get Results</button>
+            </div>
+          </div>
+        </form>
+        <div class="students-list assessment-result-table" data-empty="Results will appear here once you fetch them."></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-attendance-summary tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Attendance Summary</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Check attendance overviews for classes or individual cohorts.</p>
+      </header>
+      <div class="tdb-card-content">
+        <form method="post" class="tdb-form">
+          {% csrf_token %}
+          <div class="tdb-form-grid tdb-form-grid--sm">
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Class (optional)</span>
+              <input type="text" name="class" placeholder="Class (optional)" />
+            </div>
+            <div class="tdb-form-field tdb-form-field--auto">
+              <button type="submit" class="tdb-btn tdb-btn-primary tdb-enhanced-btn">Get Summary</button>
+            </div>
+          </div>
+        </form>
+        <div class="students-list attendance-summary" data-empty="Run a summary to surface attendance insights."></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-add-attendance tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Add Attendance</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Load your roster and take daily attendance quickly.</p>
+      </header>
+      <div class="tdb-card-content">
+        <form method="post" class="tdb-form">
+          {% csrf_token %}
+          <p class="tdb-feature-text">Take attendance for your assigned students.</p>
+          <div class="tdb-form-actions">
+            <button type="submit" class="tdb-btn tdb-btn-primary tdb-enhanced-btn">Load Students</button>
+          </div>
+          <div class="students-list" data-empty="Load students to begin marking attendance."></div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-fee-status-update tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Fee Status Update</h2>
+        <p class="tdb-section-subtitle tdb-subheading">Update payment details and track outstanding balances.</p>
+      </header>
+      <div class="tdb-card-content">
+        <form method="post" class="tdb-form">
+          {% csrf_token %}
+          <div class="tdb-form-grid">
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Student</span>
+              <select name="student_id" id="student-select" required>
+                <option value="">Select Student</option>
+              </select>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Fee Amount</span>
+              <input type="number" name="fee_amount" placeholder="Fee Amount" step="100" required />
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Due Date</span>
+              <div class="input-date">
+                <input type="date" name="due_date" required />
+              </div>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Payment Date</span>
+              <div class="input-date">
+                <input type="date" name="payment_date" />
+              </div>
+            </div>
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Status</span>
+              <select name="status" required>
+                <option value="">Select Status</option>
+                <option value="PAID">Paid</option>
+                <option value="PENDING">Pending</option>
+                <option value="OVERDUE">Overdue</option>
+                <option value="WAIVED">Waived</option>
+              </select>
+            </div>
+          </div>
+          <div class="tdb-form-actions">
+            <button type="submit" class="tdb-btn tdb-btn-primary tdb-enhanced-btn">Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="content-section section-fee-status-check tdb-section">
+    <div class="tdb-card tdb-feature-card">
+      <header class="tdb-section-head">
+        <h2 class="tdb-heading">Fee Status Check</h2>
+        <p class="tdb-section-subtitle tdb-subheading">View fee status records for classes in one place.</p>
+      </header>
+      <div class="tdb-card-content">
+        <form method="post" class="tdb-form">
+          {% csrf_token %}
+          <div class="tdb-form-grid tdb-form-grid--sm">
+            <div class="tdb-form-field">
+              <span class="tdb-field-label">Class (optional)</span>
+              <input type="text" name="class" placeholder="Class (optional)" />
+            </div>
+            <div class="tdb-form-field tdb-form-field--auto">
+              <button type="submit" class="tdb-btn tdb-btn-primary tdb-enhanced-btn">Check</button>
+            </div>
+          </div>
+        </form>
+        <div class="students-list" data-empty="Search to view fee records."></div>
+      </div>
+    </div>
+  </section>
+{% endblock %}
+
+{% block script %}
+  {# Include the Chart.js library for rendering charts #}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  {# Include your custom chart rendering logic #}
+  <script src="{% static 'js/schools/analytics-charts.js' %}"></script>
+
+  {# Include the main teacher dashboard script #}
+  <script src="{% static 'js/schools/dash-teacher.js' %}"></script>
+  
+  {# Include the dashboard navigation script #}
+  <script src="{% static 'js/schools/dash-nav.js' %}"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      document.querySelectorAll('.js-nav-jump').forEach(function(button) {
+        button.addEventListener('click', function() {
+          var target = button.dataset.target;
+          if (!target) {
+            return;
+          }
+          var sidebarButton = document.querySelector('.sidebar-button[data-target=\"' + target + '\"]');
+          if (sidebarButton) {
+            sidebarButton.click();
+            sidebarButton.classList.add('active');
+          }
+          var section = document.querySelector('.' + target);
+          if (section) {
+            section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+
+      document.querySelectorAll('.js-count').forEach(function(counter) {
+        var targetValue = parseFloat(counter.dataset.count || '0');
+        var suffix = counter.dataset.suffix || '';
+        if (isNaN(targetValue)) {
+          counter.textContent = (counter.dataset.count || '') + suffix;
+          return;
+        }
+        var startTime = null;
+        var duration = 900;
+
+        function animate(timestamp) {
+          if (!startTime) {
+            startTime = timestamp;
+          }
+          var progress = Math.min((timestamp - startTime) / duration, 1);
+          var eased = 1 - Math.pow(1 - progress, 3);
+          var current = targetValue * eased;
+          counter.textContent = Math.round(current) + suffix;
+          if (progress < 1) {
+            window.requestAnimationFrame(animate);
+          }
+        }
+
+        window.requestAnimationFrame(animate);
+      });
+    });
+  </script>
+{% endblock %}
+

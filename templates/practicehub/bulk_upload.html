@@ -1,0 +1,91 @@
+{% extends "schools/base-v2.html" %}
+{% load static %}
+
+{% block headerTitle %}
+  Practice Hub Bulk Upload
+{% endblock %}
+
+{% block style %}
+  <link rel="stylesheet" href="{% static 'css/hub-admin.css' %}?v=20251010">
+{% endblock %}
+
+{% block content %}
+  <section class="ha-hero ha-hero--practice">
+    <div class="ha-hero__content">
+      <span class="ha-chip">
+        <i class="fa-solid fa-cloud-arrow-up"></i>
+        Bulk Upload
+      </span>
+      <h1 class="ha-hero__title">Import practice questions in minutes</h1>
+      <p class="ha-hero__subtitle">
+        Use the curated CSV template to upload multiple questions at once. Review the upload report to catch formatting issues instantly.
+      </p>
+      <div class="ha-hero__actions">
+        <a href="{% url 'practicehub:bulk_template' %}" class="ha-btn ha-btn--ghost">
+          <i class="fa-solid fa-file-arrow-down"></i>
+          <span>Download CSV template</span>
+        </a>
+        <a href="{% url 'practicehub:manage_questions' %}" class="ha-btn ha-btn--primary">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Back to manage questions</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ha-panel">
+    <form method="post" enctype="multipart/form-data" class="tdb-form ha-form">
+      {% csrf_token %}
+      {% if form.non_field_errors %}
+        <div class="tdb-note tdb-note--error">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+      <div class="tdb-form-field">
+        <label class="tdb-field-label" for="bulkFile">Upload CSV file</label>
+        <input type="file" name="file" id="bulkFile" class="tdb-input" accept=".csv" required>
+        {% if form.file.errors %}
+          {% for error in form.file.errors %}
+            <p class="tdb-note tdb-note--error">{{ error }}</p>
+          {% endfor %}
+        {% endif %}
+      </div>
+      <div class="tdb-form-actions">
+        <button type="submit" class="ha-btn ha-btn--primary">
+          <i class="fa-solid fa-cloud-arrow-up"></i>
+          <span>Upload questions</span>
+        </button>
+      </div>
+    </form>
+
+    {% if report %}
+      <div class="ha-report">
+        <header class="ha-report__header">
+          <h2>Upload summary</h2>
+          <p>
+            Created: <strong>{{ report.created }}</strong>
+            &nbsp;&middot;&nbsp;
+            Skipped: <strong>{{ report.skipped }}</strong>
+          </p>
+        </header>
+        {% if report.errors %}
+          <details class="ha-report__errors" open>
+            <summary>View {{ report.errors|length }} error{% if report.errors|length != 1 %}s{% endif %}</summary>
+            <ul>
+              {% for error in report.errors %}
+                <li>{{ error }}</li>
+              {% endfor %}
+            </ul>
+          </details>
+        {% else %}
+          <p class="ha-report__success">
+            <i class="fa-solid fa-circle-check"></i>
+            All rows processed successfully.
+          </p>
+        {% endif %}
+      </div>
+    {% endif %}
+  </section>
+{% endblock %}

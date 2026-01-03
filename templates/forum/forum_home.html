@@ -1,0 +1,224 @@
+{% extends 'schools/base-v2.html' %}
+{% load static %}
+
+{% block headerTitle %}
+  Community Forum
+{% endblock %}
+
+{% block style %}
+  {% if is_mobile %}
+    <link rel="stylesheet" href="{% static 'css/mobile-dashboard.css' %}?v=20251010">
+  {% endif %}
+  <link rel="stylesheet" href="{% static 'css/forum/styles.css' %}?v=20251010">
+{% endblock %}
+
+{% block sidebarButtons %}{% endblock %}
+
+{% block content %}
+  <section class="forum-layout">
+    <div class="forum-hero">
+      <div class="forum-hero__content">
+        {% if not is_mobile %}
+          <span class="forum-chip">
+            <i class="fa-regular fa-comments"></i>
+            Community Forum
+          </span>
+          <h1 class="forum-hero__title">Ask. Answer. Grow together.</h1>
+          <p class="forum-hero__subtitle">
+            Spark meaningful discussions with students and educators across your learning community. Share doubts, provide guidance, and keep the conversation moving.
+          </p>
+        {% else %}
+          <h1 class="forum-mobile-title">Community Forum</h1>
+        {% endif %}
+
+        <div class="forum-hero__actions {% if is_mobile %}forum-hero__actions--stacked{% endif %}">
+          {% if request.user.role == 'student' %}
+            <a href="{% url 'ask_question' %}" class="forum-btn forum-btn--primary">
+              <i class="fa-solid fa-pen-to-square"></i>
+              <span>Ask a Question</span>
+            </a>
+            <a href="{% url 'my_questions' %}" class="forum-btn forum-btn--ghost">
+              <i class="fa-regular fa-user"></i>
+              <span>My Questions</span>
+            </a>
+          {% elif request.user.role in 'teacher,principal,admin' %}
+            <a href="{% url 'my_answers' %}" class="forum-btn forum-btn--primary">
+              <i class="fa-solid fa-comment-dots"></i>
+              <span>My Answers</span>
+            </a>
+          {% endif %}
+
+          <a href="#forum-questions" class="forum-btn forum-btn--ghost">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <span>Browse Threads</span>
+          </a>
+        </div>
+      </div>
+      <div class="forum-hero__stats">
+        <div class="forum-stat">
+          <span class="forum-stat__label">Questions</span>
+          <span class="forum-stat__value">{{ total_questions }}</span>
+          <span class="forum-stat__hint">Active discussions</span>
+        </div>
+        <div class="forum-stat">
+          <span class="forum-stat__label">Answers shared</span>
+          <span class="forum-stat__value">{{ total_answers }}</span>
+          <span class="forum-stat__hint">Guidance from mentors</span>
+        </div>
+        <div class="forum-stat">
+          <span class="forum-stat__label">Awaiting replies</span>
+          <span class="forum-stat__value">{{ unanswered_count }}</span>
+          <span class="forum-stat__hint">Threads needing attention</span>
+        </div>
+      </div>
+    </div>
+
+    {% if messages %}
+    <div class="forum-messages">
+      {% for message in messages %}
+        <div class="alert alert-success">{{ message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    <section id="forum-questions" class="forum-section" aria-label="Latest forum questions">
+      <header class="forum-section__header">
+        <div>
+          <h2 class="forum-section__title">Latest Questions</h2>
+          <p class="forum-section__subtitle">Sorted by most recent activity across the community.</p>
+        </div>
+        {% if request.user.role in 'teacher,principal,admin' and unanswered_count %}
+          <span class="forum-unanswered-hint">
+            <i class="fa-solid fa-lightbulb"></i>
+            {{ unanswered_count }} question{% if unanswered_count != 1 %}s{% endif %} need a response.
+          </span>
+        {% endif %}
+      </header>
+
+      <!-- Filter Form -->
+      <form method="get" class="forum-filters">
+        <div class="forum-filter-field">
+          <label for="filter-class">Class</label>
+          <select id="filter-class" name="class" class="forum-filter-select">
+            <option value="">All Classes</option>
+            {% for cls in class_options %}
+              <option value="{{ cls }}" {% if selected_class == cls|stringformat:"s" %}selected{% endif %}>
+                Class {{ cls }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="forum-filter-field">
+          <label for="filter-subject">Subject</label>
+          <select id="filter-subject" name="subject" class="forum-filter-select">
+            <option value="">All Subjects</option>
+            {% for sub in subject_options %}
+              <option value="{{ sub }}" {% if selected_subject == sub %}selected{% endif %}>
+                {{ sub }}
+              </option>
+            {% endfor %}
+          </select>
+        </div>
+
+        <div class="forum-filter-actions">
+          <button type="submit" class="forum-btn forum-btn--primary">
+            <i class="fa-solid fa-filter"></i>
+            Apply Filters
+          </button>
+          {% if selected_class or selected_subject %}
+            <a href="{% url 'forum_home' %}" class="forum-btn forum-btn--ghost">
+              Clear Filters
+            </a>
+          {% endif %}
+        </div>
+      </form>
+
+      {% if questions %}
+        <div class="forum-grid">
+          {% for q in questions %}
+            <article class="forum-card">
+              <header class="forum-card__header">
+                <a href="{% url 'question_detail' q.id %}" class="forum-card__title">
+                  {{ q.title }}
+                </a>
+                {% if q.answer_count == 0 %}
+                  <span class="forum-tag forum-tag--unanswered">
+                    <i class="fa-regular fa-circle-question"></i>
+                    Unanswered
+                  </span>
+                {% elif q.answer_count > 0 %}
+                  <span class="forum-tag">
+                    <i class="fa-solid fa-reply"></i>
+                    {{ q.answer_count }} answer{% if q.answer_count != 1 %}s{% endif %}
+                  </span>
+                {% endif %}
+              </header>
+
+              <!-- Class and Subject Badges -->
+              <div class="forum-card__tags">
+                {% if q.standard %}
+                  <span class="forum-tag forum-tag--outline">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                    Class {{ q.standard }}
+                  </span>
+                {% endif %}
+                {% if q.subject %}
+                  <span class="forum-tag forum-tag--outline">
+                    <i class="fa-solid fa-book"></i>
+                    {{ q.subject }}
+                  </span>
+                {% endif %}
+              </div>
+
+              {% if q.details %}
+                <p class="forum-card__excerpt">
+                  {{ q.details|truncatechars:160 }}
+                </p>
+              {% endif %}
+
+              <div class="forum-card__meta">
+                <span>
+                  <i class="fa-regular fa-user"></i>
+                  {{ q.created_by.username }} ({{ q.created_by.role|title }})
+                </span>
+                <span>
+                  <i class="fa-regular fa-clock"></i>
+                  {{ q.latest_activity|timesince }} ago
+                </span>
+                {% if q.image %}
+                  <span>
+                    <i class="fa-regular fa-image"></i>
+                    Attachment
+                  </span>
+                {% endif %}
+              </div>
+
+              <footer class="forum-card__footer">
+                <span class="forum-card__stat">
+                  <i class="fa-solid fa-comments"></i>
+                  {{ q.answer_count }} answer{% if q.answer_count != 1 %}s{% endif %}
+                </span>
+                <a href="{% url 'question_detail' q.id %}" class="forum-card__cta">
+                  View Thread
+                  <i class="fa-solid fa-arrow-up-right"></i>
+                </a>
+              </footer>
+            </article>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="forum-empty">
+          <i class="fa-regular fa-comments"></i>
+          <h3>No questions yet</h3>
+          <p>Kickstart the conversation by posting the first question.</p>
+          {% if request.user.role == 'student' %}
+            <a href="{% url 'ask_question' %}" class="forum-btn forum-btn--primary">
+              Ask a Question
+            </a>
+          {% endif %}
+        </div>
+      {% endif %}
+    </section>
+  </section>
+{% endblock %}

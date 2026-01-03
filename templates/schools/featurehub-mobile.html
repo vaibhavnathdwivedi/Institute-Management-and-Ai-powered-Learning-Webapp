@@ -1,0 +1,93 @@
+{% extends 'schools/base-v2.html' %}
+{% load static %}
+
+{% block headerTitle %}
+  Feature Hub
+{% endblock %}
+
+{% block style %}
+  <link rel="stylesheet" href="{% static 'css/mobile-dashboard.css' %}?v=20251010">
+{% endblock %}
+
+{% block sidebarButtons %}{% endblock %}
+
+{% block content %}
+  {% with user.first_name|default:user.get_full_name|default:user.username as display_name %}
+    <section class="mobile-welcome">
+      <div class="mobile-welcome__greeting">
+        <p class="mobile-welcome__eyebrow">Start here</p>
+        <h1 class="mobile-welcome__title">Hi {{ display_name|capfirst }}</h1>
+        <p class="mobile-welcome__body">
+          Launch the tools you need in one tap. Every shortcut opens the full workflow on its own page.
+        </p>
+      </div>
+
+      {% if feature_hero %}
+        <div class="mobile-welcome__stats">
+          {% if feature_hero.role == "teacher" %}
+            <div class="mobile-stat-card">
+              <span class="mobile-stat-label">Classes</span>
+              <span class="mobile-stat-value">{{ feature_hero.classes_assigned|default:0 }}</span>
+            </div>
+            <div class="mobile-stat-card">
+              <span class="mobile-stat-label">Students</span>
+              <span class="mobile-stat-value">{{ feature_hero.students_in_roster|default:0 }}</span>
+            </div>
+          {% elif feature_hero.role == "student" %}
+            <div class="mobile-stat-card">
+              <span class="mobile-stat-label">Active Assessments</span>
+              <span class="mobile-stat-value">{{ feature_hero.assessments_active|default:0 }}</span>
+            </div>
+            <div class="mobile-stat-card">
+              <span class="mobile-stat-label">Practice Sessions</span>
+              <span class="mobile-stat-value">{{ feature_hero.practice_sessions|default:0 }}</span>
+            </div>
+            <div class="mobile-stat-card">
+              <span class="mobile-stat-label">Competition Sets</span>
+              <span class="mobile-stat-value">{{ feature_hero.competition_sets|default:0 }}</span>
+            </div>
+          {% endif %}
+        </div>
+        {% if feature_hero.role == "teacher" %}
+          <div class="mobile-welcome__actions">
+            <a href="{% url 'dashboard' %}?section=see-assessment" class="mobile-action-button">
+              <i class="fa-solid fa-list-check" aria-hidden="true"></i>
+              <span>My Assessments</span>
+            </a>
+          </div>
+        {% elif feature_hero.role == "student" %}
+          <div class="mobile-welcome__actions">
+            <a href="{% url 'dashboard' %}?section=assessment" class="mobile-action-button mobile-action-button--primary">
+              <i class="fa-solid fa-play" aria-hidden="true"></i>
+              <span>Start Assessments</span>
+            </a>
+          </div>
+        {% endif %}
+      {% endif %}
+    </section>
+  {% endwith %}
+
+  <section class="mobile-feature-section">
+    <header class="tdb-section-head">
+      <h2 class="tdb-heading">Quick actions</h2>
+      <p class="tdb-section-subtitle">
+        Tap a card to open the corresponding dashboard section in a focused page.
+      </p>
+    </header>
+    <nav class="mobile-feature-grid" aria-label="Available features">
+      {% for feature in features %}
+        <a href="{% url 'dashboard' %}?section={{ feature.section }}" class="mobile-feature mobile-feature--link">
+          <div class="mobile-feature__icon">
+            <i class="{{ feature.icon }}" aria-hidden="true"></i>
+          </div>
+          <span class="mobile-feature__label">{{ feature.name }}</span>
+          <span class="mobile-feature__desc">{{ feature.desc }}</span>
+        </a>
+      {% empty %}
+        <p>No shortcuts assigned yet.</p>
+      {% endfor %}
+    </nav>
+  </section>
+{% endblock %}
+
+{% block script %}{% endblock %}

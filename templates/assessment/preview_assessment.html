@@ -1,0 +1,250 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ assessment.assessment_name }} · Preview</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{% static 'css/theme-v2.css' %}?v=20251010">
+    <style>
+        :root {
+            --card-bg: rgba(15, 23, 42, 0.9);
+            --card-border: rgba(148, 163, 184, 0.2);
+        }
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: radial-gradient(circle at top, rgba(14,165,233,0.16), transparent 55%),
+                        linear-gradient(180deg, rgba(2,6,23,1) 0%, rgba(2,6,23,0.95) 100%);
+            color: var(--text, #f8fafc);
+            min-height: 100vh;
+        }
+        header {
+            padding: 24px 16px;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.12);
+            background: rgba(2, 6, 23, 0.85);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+        .page-title {
+            margin: 0 0 6px;
+            font-size: clamp(1.5rem, 2vw, 2.1rem);
+            font-weight: 600;
+        }
+        .page-meta {
+            margin: 4px 0;
+            color: rgba(148, 163, 184, 0.9);
+            font-size: 0.95rem;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 30px 18px 60px;
+            display: flex;
+            flex-direction: column;
+            gap: 28px;
+        }
+        .assessment-summary,
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--card-border);
+            border-radius: 18px;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.35);
+            padding: 24px;
+        }
+        .assessment-summary h2 {
+            margin: 0 0 12px;
+            font-size: 1.2rem;
+            letter-spacing: 0.02em;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 16px;
+        }
+        .summary-item {
+            padding: 12px 14px;
+            border-radius: 14px;
+            background: rgba(15, 23, 42, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.18);
+        }
+        .summary-label {
+            display: block;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: rgba(148, 163, 184, 0.85);
+            margin-bottom: 4px;
+        }
+        .summary-value {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+        .question-card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+        .question-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+            padding-bottom: 10px;
+        }
+        .question-index {
+            font-weight: 600;
+            letter-spacing: 0.05em;
+        }
+        .question-type {
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            background: rgba(59, 130, 246, 0.15);
+            border: 1px solid rgba(59, 130, 246, 0.35);
+        }
+        .question-text {
+            font-size: 1.05rem;
+            line-height: 1.55;
+        }
+        .options {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option {
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            gap: 14px;
+            align-items: center;
+        }
+        .option--correct {
+            border-color: rgba(16, 185, 129, 0.6);
+            background: rgba(16, 185, 129, 0.08);
+        }
+        .option-label {
+            font-weight: 600;
+            margin-right: 8px;
+            color: rgba(148, 163, 184, 0.9);
+        }
+        .correct-tag {
+            font-size: 0.75rem;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.2);
+            border: 1px solid rgba(16, 185, 129, 0.5);
+            color: #10b981;
+        }
+        .written-answer {
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: 12px;
+            padding: 16px;
+            background: rgba(15, 23, 42, 0.7);
+        }
+        .written-answer strong {
+            display: block;
+            font-size: 0.9rem;
+            color: rgba(148, 163, 184, 0.9);
+            margin-bottom: 6px;
+        }
+        .actions {
+            display: flex;
+            justify-content: flex-end;
+            padding: 0 18px 30px;
+        }
+        .back-link {
+            text-decoration: none;
+            padding: 10px 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(148, 163, 184, 0.24);
+            color: inherit;
+            transition: background 0.2s ease;
+        }
+        .back-link:hover { background: rgba(255,255,255,0.08); }
+        @media (max-width: 640px) {
+            .question-card, .assessment-summary { padding: 18px; }
+            .question-header { flex-direction: column; align-items: flex-start; gap: 6px; }
+            .actions { justify-content: center; }
+            .mobile-stack { width: 100%; text-align: center; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container" style="gap:6px;">
+            <h1 class="page-title">{{ assessment.assessment_name }}</h1>
+            <p class="page-meta">Standard {{ assessment.standard }}{% if assessment.section %} · Section {{ assessment.section }}{% endif %}</p>
+            <p class="page-meta">Due {{ assessment.due_date|date:"M d, Y" }} · Duration {{ assessment.duration }} minutes</p>
+        </div>
+    </header>
+
+    <div class="container">
+        <section class="assessment-summary">
+            <h2>Assessment Overview</h2>
+            <p>{{ assessment.assessment_description|default:"No description provided." }}</p>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span class="summary-label">Questions</span>
+                    <span class="summary-value">{{ questions|length }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Competition</span>
+                    <span class="summary-value">{{ assessment.competition|default:"School" }}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Created</span>
+                    <span class="summary-value">{{ assessment.created_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+        </section>
+
+        {% for question in questions %}
+            <article class="question-card">
+                <div class="question-header">
+                    <span class="question-index">Question {{ question.index }}</span>
+                    <span class="question-type">{{ question.type }}</span>
+                </div>
+                <div class="question-text">{{ question.text }}</div>
+                {% if question.type == "MCQ" %}
+                    <ul class="options">
+                        {% for option in question.options %}
+                            <li class="option {% if option.is_correct %}option--correct{% endif %}">
+                                <div>
+                                    <span class="option-label">{{ option.prefix }}.</span>
+                                    {{ option.text }}
+                                </div>
+                                {% if option.is_correct %}
+                                    <span class="correct-tag">Correct</span>
+                                {% endif %}
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="written-answer">
+                        <strong>Answer</strong>
+                        <p>{{ question.answer_text|linebreaksbr }}</p>
+                    </div>
+                {% endif %}
+            </article>
+        {% empty %}
+            <p>No questions available for this assessment.</p>
+        {% endfor %}
+    </div>
+
+    <div class="actions">
+        <a href="{% url 'dashboard' %}?section=see-assessment" class="back-link">← Back to dashboard</a>
+    </div>
+</body>
+</html>

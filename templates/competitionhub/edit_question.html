@@ -1,0 +1,40 @@
+{% extends "schools/base.html" %}
+{% block content %}
+<h3>Edit Competition Question</h3>
+<form method="post" enctype="multipart/form-data" class="mt-3">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary">Update</button>
+  <a class="btn btn-secondary" href="{% url 'competitionhub:manage_questions' %}">Cancel</a>
+</form>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const qt = document.getElementById('id_question_type');
+  const optionIds = ['id_option_a','id_option_b','id_option_c','id_option_d'];
+  const optionInputs = optionIds.map(id => document.getElementById(id)).filter(Boolean);
+  const correctLabel = document.querySelector('label[for="id_correct_option"]');
+
+  function toggle() {
+    const numeric = qt && qt.value === 'NUMERICAL TYPE';
+    optionInputs.forEach(inp => {
+      if (!inp) return;
+      const wrapper = inp.closest('p') || inp.parentElement;
+      if (numeric) {
+        inp.removeAttribute('required'); // belt-and-suspenders
+        if (wrapper) wrapper.style.display = 'none';
+      } else {
+        if (wrapper) wrapper.style.display = '';
+      }
+    });
+    if (correctLabel) {
+      correctLabel.textContent = numeric ? 'Correct numeric answer' : 'Correct option (A/B/C/D)';
+    }
+  }
+
+  if (qt) {
+    qt.addEventListener('change', toggle);
+    toggle(); // initial run
+  }
+});
+</script>
+{% endblock %}

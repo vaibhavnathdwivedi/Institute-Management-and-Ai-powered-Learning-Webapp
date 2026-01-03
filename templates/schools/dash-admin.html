@@ -1,0 +1,107 @@
+{% extends 'schools/base.html' %}
+{% load static %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/assessment/preview.css' %}">
+{% endblock style %}
+
+
+
+{% block sidebarButtons %}
+<div class="sidebar-group">
+  <div class="sidebar-group-title">🏛️ Institute Management</div>
+  <div class="sidebar-button" data-target="section-add-principal">Add Institute/School</div>
+  <div class="sidebar-button" data-target="section-remove-principal">Remove Institute/School</div>
+  <div class="sidebar-button" data-target="section-see-principal">See Registered Institutes/Schools</div>
+</div>
+
+<div class="sidebar-group">
+  <div class="sidebar-group-title">💬 Communication</div>
+  <div class="sidebar-button" data-target="section-forum">Q&A Forum</div>
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="content-section section-forum">
+	<div class="content-section-title">Q&A Forum</div>
+	<div class="forum-links">
+		<a href="{% url 'forum_home' %}" class="btn btn-primary">Go to Forum</a>
+	</div>
+	<div class="forum-info">
+		<p>As an administrator, you can answer student questions, moderate discussions, and ensure a healthy learning environment.</p>
+	</div>
+</div>
+
+<div class="content-section section-add-principal">
+	<div class="content-section-title">Add Institute/School</div>
+	<form method="post" enctype="multipart/form-data">
+		{% csrf_token %}
+		<input type="hidden" name="action" value="add" />
+		<input type="text" name="name" placeholder="Name" required />
+		<input type="email" name="email" placeholder="Email" required />
+		<input type="text" name="phone" placeholder="Phone" required />
+		<div class="input-radio">
+			<label>Gender:</label>
+			Male<input type="radio" name="gender" value="m" />Female<input type="radio" name="gender"
+				value="f" />Other<input type="radio" name="gender" value="o" />
+		</div>
+		<div class="input-date">
+			<label>Date of Birth:</label>
+			<input type="date" name="dob" required />
+		</div>
+		<input type="password" name="password" placeholder="Password" required />
+	
+		<input type="file" name="logo" id="">
+		<input type="text" name="schoolUniqueCode" placeholder="School/Institute Unique Code" required />
+		<input type="text" name="schoolName" placeholder="School/Institute Name" required />
+		<input type="text" name="address" placeholder="School/Institute Address" required />
+
+		<button type="submit">Submit</button>
+	</form>
+</div>
+
+<div class="content-section section-remove-principal">
+	<div class="content-section-title">Remove Institute/School</div>
+	<form method="post">
+		{% csrf_token %}
+		<input type="hidden" name="action" value="remove" />
+		<input type="email" name="email" placeholder="Email" />
+		<input type="text" name="schoolUniqueCode" placeholder="School/Institute Unique Code" />
+		<button type="submit">Remove</button>
+	</form>
+</div>
+
+<div class="content-section section-see-principal">
+	<div class="content-section-title">See Institutes/Schools</div>
+	<table class="schoolsTableAdmin">
+		<thead>
+			<tr>
+				<th>School/Institute Name</th>
+				<th>Unique Code</th>
+				<th>Principal/Head Name</th>
+				<th>Email</th>
+				<th>Phone</th>
+				<th>No. of Students</th>
+				<th>No. of Teachers</th>
+			</tr>
+		</thead>
+		<tbody>
+			{% for school in schools %}
+			<tr>
+				<td>{{ school.school_name }}</td>
+				<td>{{ school.unique_code }}</td>
+				<td>{{ school.principal_name }}</td>
+				<td>{{ school.email }}</td>
+				<td>{{ school.phone }}</td>
+				<td>{{ school.no_of_students }}</td>
+				<td>{{ school.no_of_teachers }}</td>
+			</tr>
+			{% endfor %}
+		</tbody>
+	</table>
+</div>
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'js/schools/dash-admin.js' %}"></script>
+{% endblock %}

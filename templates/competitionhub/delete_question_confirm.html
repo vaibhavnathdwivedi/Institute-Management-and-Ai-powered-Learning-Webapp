@@ -1,0 +1,10 @@
+{% extends "schools/base.html" %}
+{% block content %}
+<h3>Delete Competition Question</h3>
+<p>Are you sure you want to delete this question?</p>
+<form method="post">
+  {% csrf_token %}
+  <button class="btn btn-danger">Yes, delete</button>
+  <a class="btn btn-secondary" href="{% url 'competitionhub:manage_questions' %}">Cancel</a>
+</form>
+{% endblock %}

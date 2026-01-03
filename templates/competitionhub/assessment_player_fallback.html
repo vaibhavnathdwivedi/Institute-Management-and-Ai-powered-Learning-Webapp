@@ -1,0 +1,320 @@
+{% extends "schools/base-v2.html" %}
+{% load static %}
+
+{% block headerTitle %}
+  Competition Session
+{% endblock %}
+
+{% block style %}
+  <link rel="stylesheet" href="{% static 'css/assessment-player.css' %}?v=20251010">
+  <link rel="stylesheet" href="{% static 'learnify/learnify.css' %}">
+{% endblock %}
+
+{% block content %}
+  {% if q %}
+    <section class="ap-shell ap-shell--competition">
+      <header class="ap-header">
+        <div>
+          <span class="ap-chip ap-chip--competition">
+            <i class="fa-solid fa-trophy"></i>
+            Competition Hub
+          </span>
+        <h1 class="ap-title">Competition drill in progress</h1>
+      </div>
+      <div class="ap-timer" aria-live="polite">
+        <i class="fa-regular fa-clock"></i>
+        <span id="timer">00:00</span>
+      </div>
+      </header>
+
+      <div class="ap-progress">
+        <div class="ap-progress__bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Question progress">
+          <div id="progressBar" class="ap-progress__fill"></div>
+        </div>
+        <div class="ap-progress__meta">Question {{ progress.current }} of {{ progress.total }}</div>
+      </div>
+
+      <article class="ap-question">
+        {% if q.image %}
+          <figure class="ap-question__media">
+            <img src="{{ q.image.url }}" alt="Question illustration">
+          </figure>
+        {% endif %}
+        <div class="ap-question__text">
+          <p>{{ q.text|linebreaks }}</p>
+        </div>
+      </article>
+
+      <form id="answerForm" class="ap-form">
+        {% csrf_token %}
+        <input type="hidden" name="time_taken_sec" id="time_taken_sec" value="0">
+        <div class="ap-options" role="radiogroup" aria-label="Answer options">
+          {% if q.question_type == "NUMERICAL TYPE" %}
+            <div class="ap-q__answer">
+              <label for="answerNumeric" class="ap-label">Your answer</label>
+              <input id="answerNumeric" name="answer" type="number" step="any" class="ap-input" required>
+            </div>
+          {% else %}
+            {% for opt in q.get_options %}
+              <label class="ap-option" for="option{{ opt.key }}">
+                <input type="radio" name="selected_option" id="option{{ opt.key }}" value="{{ opt.key }}" required>
+                <span class="ap-option__label"><strong>{{ opt.key }}.</strong> {{ opt.text }}</span>
+              </label>
+            {% endfor %}
+          {% endif %}
+        </div>
+
+      <div class="ap-controls">
+        <button type="button" id="skipBtn" class="ap-btn ap-btn--ghost">
+          <i class="fa-solid fa-forward"></i>
+          <span>Skip</span>
+        </button>
+          <button type="button" id="submitBtn" class="ap-btn ap-btn--primary" disabled>
+            <i class="fa-solid fa-check"></i>
+            <span>Submit answer</span>
+          </button>
+          <button type="button" id="nextBtn" class="ap-btn ap-btn--success" style="display:none;">
+            <i class="fa-solid fa-arrow-right"></i>
+            <span>Next question</span>
+          </button>
+        <button type="button" id="explanationBtn" class="ap-btn ap-btn--info" style="display:none;">
+          <i class="fa-solid fa-lightbulb"></i>
+          <span>Show explanation</span>
+        </button>
+        <button type="button" id="endSessionBtn" class="ap-btn ap-btn--danger">
+          <i class="fa-solid fa-flag-checkered"></i>
+          <span>End session</span>
+        </button>
+      </div>
+    </form>
+
+      <div id="feedback" class="ap-feedback" aria-live="polite"></div>
+
+      <div id="explanationDiv" class="ap-explanation" style="display:none;">
+        <div class="ap-explanation__body">
+          <h2><i class="fa-solid fa-circle-info"></i> Explanation</h2>
+          <p id="explanationText"></p>
+        </div>
+      </div>
+    </section>
+  {% else %}
+    <section class="ap-shell ap-shell--competition">
+      <div class="ap-empty">
+        <i class="fa-solid fa-face-smile"></i>
+        <h2>No questions available</h2>
+        <p>The session is complete or no questions were found for this selection.</p>
+      </div>
+    </section>
+  {% endif %}
+{% endblock %}
+
+{% block script %}
+<script src="{% static 'learnify/learnify.js' %}"></script>
+<script>
+const progressBar = document.getElementById('progressBar');
+const timerDisplay = document.getElementById('timer');
+const form = document.getElementById('answerForm');
+const skipBtn = document.getElementById('skipBtn');
+const submitBtn = document.getElementById('submitBtn');
+const nextBtn = document.getElementById('nextBtn');
+const explanationBtn = document.getElementById('explanationBtn');
+const explanationDiv = document.getElementById('explanationDiv');
+const explanationText = document.getElementById('explanationText');
+const feedback = document.getElementById('feedback');
+const endSessionBtn = document.getElementById('endSessionBtn');
+
+let timerInterval = null;
+let elapsedSeconds = 0;
+const finishUrl = "{% url 'competitionhub:finish_session' session.id %}";
+const summaryUrl = "{% url 'competitionhub:practice_summary' session.id %}";
+
+function resetOptionStates() {
+  form.querySelectorAll('.ap-option').forEach((option) => {
+    option.classList.remove('ap-option--correct', 'ap-option--incorrect');
+  });
+}
+
+function startTimer() {
+  stopTimer();
+  timerInterval = setInterval(() => {
+    elapsedSeconds++;
+    const minutes = String(Math.floor(elapsedSeconds / 60)).padStart(2, '0');
+    const seconds = String(elapsedSeconds % 60).padStart(2, '0');
+    timerDisplay.textContent = `${minutes}:${seconds}`;
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) {
+    clearInterval(timerInterval);
+    timerInterval = null;
+  }
+}
+
+function resetTimer() {
+  stopTimer();
+  elapsedSeconds = 0;
+  timerDisplay.textContent = '00:00';
+}
+
+function updateProgress(percent) {
+  progressBar.style.width = `${percent}%`;
+  progressBar.setAttribute('aria-valuenow', percent);
+}
+
+updateProgress({{ progress.percent|default:0 }});
+startTimer();
+
+form.addEventListener('change', () => {
+  const selectedOption = form.querySelector('input[name="selected_option"]:checked');
+  const numericInput = form.querySelector('input[name="answer"]');
+  submitBtn.disabled = !(selectedOption || (numericInput && numericInput.value.trim()));
+});
+
+skipBtn.addEventListener('click', async () => {
+  try {
+    skipBtn.disabled = true;
+    submitBtn.disabled = true;
+    const formData = new FormData(form);
+    formData.set('skip', 'true');
+    formData.set('time_taken_sec', elapsedSeconds);
+    await fetch("{% url 'competitionhub:submit_answer' session.id %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": formData.get("csrfmiddlewaretoken")
+      },
+      body: formData
+    });
+    feedback.innerHTML = '<div class="ap-alert ap-alert--warning"><i class="fa-solid fa-forward"></i> Question skipped.</div>';
+    await finishSession(false);
+  } catch (error) {
+    console.error('Error skipping question', error);
+    feedback.innerHTML = '<div class="ap-alert ap-alert--danger">Error skipping question. Please try again.</div>';
+  } finally {
+    skipBtn.disabled = false;
+    submitBtn.disabled = false;
+  }
+});
+
+submitBtn.addEventListener('click', async () => {
+  const minutes = Math.floor(elapsedSeconds / 60);
+  const seconds = elapsedSeconds % 60;
+  const timeTaken = (minutes * 60) + seconds;
+  document.getElementById('time_taken_sec').value = timeTaken;
+
+  const selectedOption = form.querySelector('input[name="selected_option"]:checked');
+  const numericInput = form.querySelector('input[name="answer"]');
+  
+  if (selectedOption) {
+    // MCQ/SCQ answer
+    if (!selectedOption) return;
+  } else if (numericInput) {
+    // Numeric answer
+    if (!numericInput.value.trim()) return;
+  } else {
+    return;
+  }
+  stopTimer();
+  const formData = new FormData(form);
+
+  try {
+    const response = await fetch("{% url 'competitionhub:submit_answer' session.id %}", {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": formData.get("csrfmiddlewaretoken")
+      },
+      body: formData
+    });
+
+    const data = await response.json();
+
+    resetOptionStates();
+    
+    if (selectedOption) {
+      // MCQ/SCQ feedback
+      const selectedLabel = document.querySelector(`label[for="${selectedOption.id}"] .ap-option__label`);
+      const correctLabel = document.querySelector(`label[for="option${data.correct_option}"] .ap-option__label`);
+
+      if (data.correct) {
+        selectedLabel.parentElement.classList.add('ap-option--correct');
+        feedback.innerHTML = '<div class="ap-alert ap-alert--success"><i class="fa-solid fa-circle-check"></i> Correct! Great work.</div>';
+      } else {
+        selectedLabel.parentElement.classList.add('ap-option--incorrect');
+        if (correctLabel) {
+          correctLabel.parentElement.classList.add('ap-option--correct');
+        }
+        feedback.innerHTML = `<div class="ap-alert ap-alert--danger"><i class="fa-solid fa-circle-xmark"></i> Incorrect. Correct answer: ${data.correct_option}</div>`;
+      }
+    } else if (numericInput) {
+      // Numeric feedback
+      if (data.correct) {
+        feedback.innerHTML = '<div class="ap-alert ap-alert--success"><i class="fa-solid fa-circle-check"></i> Correct! Great work.</div>';
+      } else {
+        feedback.innerHTML = `<div class="ap-alert ap-alert--danger"><i class="fa-solid fa-circle-xmark"></i> Incorrect. Correct answer: ${data.correct_option}</div>`;
+      }
+    }
+
+    explanationBtn.style.display = 'inline-flex';
+    if (data.explanation) {
+      explanationText.textContent = data.explanation;
+    }
+
+    submitBtn.style.display = 'none';
+    skipBtn.style.display = 'none';
+    nextBtn.style.display = 'inline-flex';
+  } catch (error) {
+    console.error('Error submitting answer', error);
+    feedback.innerHTML = '<div class="ap-alert ap-alert--danger">Error submitting answer. Please try again.</div>';
+  }
+});
+
+explanationBtn.addEventListener('click', () => {
+  explanationDiv.style.display = 'block';
+  explanationBtn.style.display = 'none';
+});
+
+nextBtn.addEventListener('click', async () => {
+  await finishSession(false);
+});
+
+if (endSessionBtn) {
+  endSessionBtn.addEventListener('click', async () => {
+    endSessionBtn.disabled = true;
+    await finishSession(true);
+  });
+}
+
+if (typeof window.ensureLearnifyUI !== 'undefined') {
+  window.ensureLearnifyUI();
+}
+if (typeof window.attachCopyToLearnify !== 'undefined') {
+  window.attachCopyToLearnify('.learnify-copy-btn');
+}
+
+async function finishSession(endSession) {
+  try {
+    const params = new URLSearchParams();
+    if (endSession) {
+      params.append('end_session', 'true');
+    }
+    const response = await fetch(finishUrl, {
+      method: "POST",
+      headers: {
+        "X-CSRFToken": "{{ csrf_token }}",
+        "Content-Type": "application/x-www-form-urlencoded"
+      },
+      body: params.toString()
+    });
+    const data = await response.json();
+    if (data.redirect || data.done) {
+      window.location.href = summaryUrl;
+    } else {
+      window.location.reload();
+    }
+  } catch (error) {
+    console.error('Error finishing session:', error);
+    window.location.reload();
+  }
+}
+</script>
+{% endblock %}

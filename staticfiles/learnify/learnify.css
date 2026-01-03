@@ -1,0 +1,267 @@
+/* Learnify button styling for practice hub */
+.question-text .learnify-copy-btn {
+  margin-top: 15px !important;
+  padding: 8px 16px !important;
+  background: #f8f9fa !important;
+  border: 1px solid #dee2e6 !important;
+  border-radius: 6px !important;
+  color: #495057 !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+.question-text .learnify-copy-btn:hover {
+  background: #e9ecef !important;
+  border-color: #adb5bd !important;
+  color: #212529 !important;
+}
+
+.question-text .learnify-copy-btn i {
+  color: #ffc107;
+  font-size: 16px;
+}
+
+/* Floating icon */
+#learnify-fab {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #2563eb; /* blue-600 */
+  color: #fff;
+  font-weight: bold;
+  box-shadow: 0 8px 24px rgba(0,0,0,.2);
+  cursor: pointer;
+  z-index: 9998;
+  font-size: 22px;
+}
+
+/* Chat container */
+#learnify-chat {
+  position: fixed;
+  right: 20px;
+  bottom: 90px;
+  width: 360px;
+  max-width: 92vw;
+  height: 480px;
+  background: #fff;
+  border: 1px solid #e5e7eb; /* gray-200 */
+  border-radius: 12px;
+  box-shadow: 0 12px 36px rgba(0,0,0,.18);
+  display: none;
+  flex-direction: column;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+body:not([data-theme="light"]) #learnify-chat {
+  background: #0f172a;
+  border-color: rgba(148, 163, 184, 0.4);
+  box-shadow: 0 12px 36px rgba(0,0,0,.4);
+}
+
+body:not([data-theme="light"]) #learnify-body {
+  background: #0b1220;
+  color: #e2e8f0;
+}
+
+body:not([data-theme="light"]) #learnify-text {
+  border-color: rgba(148, 163, 184, 0.35);
+  background: #1f2937;
+  color: #f8fafc;
+}
+
+body:not([data-theme="light"]) #learnify-text::placeholder {
+  color: rgba(226, 232, 240, 0.6);
+}
+
+body:not([data-theme="light"]) #learnify-send {
+  background: #2563eb;
+  color: #fff;
+}
+
+body:not([data-theme="light"]) #learnify-header {
+  background: #1d4ed8;
+}
+
+body:not([data-theme="light"]) .learnify-user {
+  background: rgba(59, 130, 246, 0.3);
+  color: #e0e7ff;
+}
+
+body:not([data-theme="light"]) .learnify-bot {
+  background: rgba(55, 65, 81, 0.75);
+  color: #f8fafc;
+}
+
+/* Show chat when open class is added */
+#learnify-chat.open {
+  display: flex !important;
+  animation: slideUp 0.2s ease-out;
+}
+@keyframes slideUp {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+#learnify-header {
+  background: #1d4ed8; /* blue-700 */
+  color: #fff;
+  padding: 10px 14px;
+  font-weight: 600;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+#learnify-body {
+  flex: 1;
+  padding: 12px;
+  overflow-y: auto;
+  background: #f9fafb; /* gray-50 */
+}
+
+.learnify-msg {
+  margin: 10px 0;
+  max-width: 90%;
+  padding: 10px 12px;
+  border-radius: 10px;
+  line-height: 1.4;
+  font-size: 14px;
+}
+
+.learnify-user { margin-left: auto; background: #dbeafe; /* blue-100 */ }
+.learnify-bot  { margin-right: auto; background: #f3f4f6; /* gray-100 */ }
+
+#learnify-input {
+  border-top: 1px solid #e5e7eb;
+  padding: 8px;
+  display: flex;
+  gap: 8px;
+  background: #fff;
+}
+
+#learnify-text {
+  flex: 1;
+  min-height: 40px;
+  max-height: 120px;
+  resize: vertical;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 8px;
+  outline: none;
+}
+
+#learnify-send {
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: #2563eb;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.learnify-copy-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: 1px solid #e5e7eb;
+  background: #fff;
+  border-radius: 6px;
+  font-size: 12px;
+  cursor: pointer;
+}
+.learnify-copy-btn:hover { background: #f3f4f6; }
+
+/* Additional styles for better chat appearance */
+#learnify-text:focus {
+  outline: none;
+  border-color: #2563eb;
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.2);
+}
+
+#learnify-send:hover {
+  background: #1d4ed8;
+}
+
+#learnify-fab:hover {
+  background: #1d4ed8;
+  transform: scale(1.05);
+}
+
+#learnify-fab:active {
+  transform: scale(0.95);
+}
+
+/* Responsive adjustments */
+@media (max-width: 480px) {
+  #learnify-chat {
+    width: calc(100vw - 40px);
+    height: 70vh;
+    right: 10px;
+    bottom: 80px;
+  }
+
+  #learnify-fab {
+    width: 50px;
+    height: 50px;
+    right: 15px;
+    bottom: 15px;
+  }
+}
+
+/* Math expression styling */
+.learnify-chat .math {
+  font-family: 'Courier New', monospace;
+  background-color: #f8f9fa;
+  padding: 2px 4px;
+  border-radius: 3px;
+  font-weight: bold;
+  color: #2c3e50;
+}
+
+.learnify-chat code {
+  background-color: #e9ecef;
+  padding: 1px 3px;
+  border-radius: 2px;
+  font-family: 'Consolas', monospace;
+  font-size: 0.9em;
+}
+
+/* Learnify button styling for practice hub */
+.question-text .learnify-copy-btn {
+  margin-top: 15px !important;
+  padding: 8px 16px !important;
+  background: #f8f9fa !important;
+  border: 1px solid #dee2e6 !important;
+  border-radius: 6px !important;
+  color: #495057 !important;
+  font-size: 14px !important;
+  cursor: pointer !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  transition: all 0.2s ease !important;
+}
+
+.question-text .learnify-copy-btn:hover {
+  background: #e9ecef !important;
+  border-color: #adb5bd !important;
+  color: #212529 !important;
+}
+
+.question-text .learnify-copy-btn i {
+  color: #ffc107;
+  font-size: 16px;
+}

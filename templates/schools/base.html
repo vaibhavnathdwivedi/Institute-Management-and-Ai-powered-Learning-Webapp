@@ -1,0 +1,548 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    
+    <!-- Favicon -->
+    <link rel="shortcut icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
+    <link rel="icon" href="{% static 'favicon.ico' %}" type="image/x-icon">
+    
+    <!-- PWA: app manifest -->
+    <link rel="manifest" href="/manifest.json">
+    <meta name="theme-color" content="#0d6efd">
+
+    <!-- PWA: iOS compatibility -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="THT Learnify">
+    <link rel="apple-touch-icon" href="{% static 'pwa/icons/icon-192x192.png' %}">
+    
+    <!-- PWA Install Button -->
+    <button id="pwaInstallBtn"
+            style="display:none; margin-left:1rem; border:1px solid #0d6efd; background:#0d6efd; color:#fff; border-radius:6px; padding:0.5rem 0.75rem; font-size:0.9rem; font-family:inherit; cursor:pointer;">
+        <i class="fa-solid fa-download" style="margin-right:0.5rem;"></i>
+        Install App
+    </button>
+    
+    <!-- iOS Add to Home Screen Prompt -->
+    <div id="iosA2HS" style="display:none; position:fixed; bottom:1rem; left:1rem; right:1rem; background:#fff; border:1px solid #ccc; padding:1rem; border-radius:8px; box-shadow:0 8px 24px rgba(0,0,0,0.12); font-size:0.9rem; line-height:1.4; z-index: 1000;">
+        <strong>Install Learnify</strong><br>
+        Open the Share menu <span style="font-size:1.2rem;">⬆️</span> and choose "Add to Home Screen".
+        <button id="iosDismiss" style="float:right; background:none; border:none; font-size:1rem; cursor:pointer;">✕</button>
+    </div>
+    <link rel="stylesheet" href="{% static 'css/theme-v2.css' %}?v=20251010">
+    <link rel="stylesheet" href="{% static 'css/schools/dashboard.css' %}">
+    <link rel="stylesheet" href="{% static 'css/accounts/profile.css' %}">
+    {% block style %}{% endblock style %}
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+        integrity="sha512-DTOQO9RWCH3ppGqcWaEA1BIZOC6xxalwEsw9c2QQeAIftl+Vegovlnee1c9QX4TctnWMn13TZye+giMm8e2LwA=="
+        crossorigin="anonymous" referrerpolicy="no-referrer" />
+</head>
+<body class="bg ui-shell">
+    <div class="container">
+        <div class="sidebar">
+            <!-- THT Learnify branding removed from dashboard -->
+            {% block sidebarButtons %}{% endblock sidebarButtons %}
+        </div>
+        <div class="wrapper">
+            <div class="navbar">
+                <div class="nav-button"><i class="fa-solid fa-bars"></i></div>
+                <div class="navbar-icons">
+                    <!-- Notification Bell -->
+                    <ul class="nav align-items-center" style="margin: 0; padding: 0; list-style: none; display: flex; align-items: center;">
+                        <li style="margin-right: 1rem;">
+                            <a href="{% url 'featurehub' %}" class="home-button">
+                                <i class="fa-solid fa-house"></i> Home
+                            </a>
+                        </li>
+                        <li class="nav-item" id="notif-wrapper" style="position: relative; list-style: none; margin-right: 1rem;">
+                            <button class="notif-toggle" type="button" id="notifBell" aria-haspopup="true" aria-expanded="false">
+                                <span class="notif-icon" aria-hidden="true">
+                                    <i class="fa-regular fa-bell"></i>
+                                </span>
+                                <span class="notif-label">Alerts</span>
+                                <span id="notifBadge" class="notif-badge"></span>
+                            </button>
+                            <div id="notifDropdown" class="notif-menu" role="menu" aria-labelledby="notifBell" aria-hidden="true">
+                                <div class="notif-menu__header">
+                                    <strong>Notifications</strong>
+                                    <button id="clearNotifBtn" class="notif-menu__clear" type="button">Clear all</button>
+                                </div>
+                                <div id="notifList" class="notif-menu__list"></div>
+                            </div>
+                        </li>
+                        
+                        <li style="margin-right: 1rem;">
+                            <a href="{% url 'accounts:logout' %}" class="logout-button">
+                                <i class="fas fa-sign-out-alt"></i> Logout
+                            </a>
+                        </li>
+                        <li>
+                            <button class="profile-toggle">Profile</button>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            <div class="up-profile-page-wrapper">
+                <div class="up-profile-container">
+                    <div class="up-profile-header">
+                        <h1 class="up-profile-title">User Profile</h1>
+                        <div class="up-user-name">{{ user.username }}</div>
+                    </div>
+                    
+                    <div class="up-profile-body">
+                        <div class="up-alert up-alert-success" id="upSuccessAlert">Password changed successfully!</div>
+                        <div class="up-alert up-alert-error" id="upErrorAlert">Current password is incorrect!</div>
+                        
+                        <div class="up-profile-section">
+                            <h2 class="up-section-title">Account Information</h2>
+                            <div class="up-info-item">
+                                <div class="up-info-label">Username:</div>
+                                <div class="up-info-value">{{user.username}}</div>
+                            </div>
+                            <div class="up-info-item">
+                                <div class="up-info-label">Email:</div>
+                                <div class="up-info-value">{{user.email}}</div>
+                            </div>
+                            <div class="up-info-item">
+                                <div class="up-info-label">Institution:</div>
+                                <div class="up-info-value">{{school.schoolName}}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="up-profile-section">
+                            <h2 class="up-section-title">
+                                Security
+                                <button class="up-edit-button" id="upChangePasswordBtn">Change Password</button>
+                            </h2>
+                            <div class="up-info-item">
+                                <div class="up-info-label">Password:</div>
+                                <div class="up-info-value">••••••••</div>
+                            </div>
+                            
+                            <!-- Password Change Form -->
+                            <div class="up-password-form" id="upPasswordForm">
+                                <form id="upChangePasswordForm">
+                                    <div class="up-form-group">
+                                        <label for="upCurrentPassword">Current Password</label>
+                                        <input type="password" id="upCurrentPassword" class="up-form-control" required>
+                                    </div>
+                                    <div class="up-form-group">
+                                        <label for="upNewPassword">New Password</label>
+                                        <input type="password" id="upNewPassword" class="up-form-control" required>
+                                        <div class="up-password-requirements">
+                                            Must be at least 8 characters long, include uppercase, lowercase, numbers, and special characters.
+                                        </div>
+                                    </div>
+                                    <div class="up-form-group">
+                                        <label for="upConfirmPassword">Confirm New Password</label>
+                                        <input type="password" id="upConfirmPassword" class="up-form-control" required>
+                                    </div>
+                                    <div class="up-button-group">
+                                        <button type="button" class="up-btn up-btn-secondary" id="upCancelPasswordBtn">Cancel</button>
+                                        <button type="submit" class="up-btn up-btn-primary">Update Password</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="content">
+                {% block content %}{% endblock content %}
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bootstrap JS Bundle with Popper -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <!-- PWA Service Worker Registration -->
+    <script>
+    (function() {
+      if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register("{% static 'pwa/serviceworker.js' %}")
+          .then(reg => {
+            console.log('[PWA] Service worker registered', reg.scope);
+          })
+          .catch(err => {
+            console.error('[PWA] SW registration failed', err);
+          });
+      }
+    })();
+
+    let deferredPrompt = null;
+
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById('pwa-install-btn');
+      if (btn) {
+        btn.style.display = 'inline-flex';
+      }
+    });
+
+    async function triggerPWAInstall() {
+      if (!deferredPrompt) return;
+    </script>
+</body>
+
+<script>
+    const navButton = document.querySelector('.nav-button');
+    const sidebar = document.querySelector('.sidebar');
+
+    navButton.addEventListener('click', () => {
+        sidebar.style.left = '0';
+    });
+
+    document.querySelector('.wrapper').addEventListener('click', (event) => {
+        if (!navButton.contains(event.target)) {
+            sidebar.style.left = '-100%';
+        }
+    });
+
+    content = document.querySelector('.content');
+    profilePageContainer = document.querySelector('.up-profile-page-wrapper');
+    profilePageContainer.style.display = 'none';
+
+    sidebar.addEventListener('click', (event) => {
+        profilePageContainer.style.display = 'none';
+        content.style.display = 'block';
+    });
+
+    profilePageToggle = document.querySelector('.profile-toggle');
+    profilePageToggle.addEventListener('click', () => {
+        if (profilePageContainer.style.display === 'none') {
+            profilePageContainer.style.display = 'block';
+            content.style.display = 'none';
+        } else {
+            profilePageContainer.style.display = 'none';
+            content.style.display = 'block';
+        }
+    });
+
+
+    const changePasswordBtn = document.getElementById('upChangePasswordBtn');
+    const cancelPasswordBtn = document.getElementById('upCancelPasswordBtn');
+    const passwordForm = document.getElementById('upPasswordForm');
+    const changePasswordForm = document.getElementById('upChangePasswordForm');
+    const successAlert = document.getElementById('upSuccessAlert');
+    const errorAlert = document.getElementById('upErrorAlert');
+    const currentPasswordInput = document.getElementById('upCurrentPassword');
+    const newPasswordInput = document.getElementById('upNewPassword');
+    const confirmPasswordInput = document.getElementById('upConfirmPassword');
+    
+    // Toggle password form visibility
+    changePasswordBtn.addEventListener('click', () => {
+        passwordForm.style.display = 'block';
+        changePasswordBtn.style.display = 'none';
+    });
+    
+    cancelPasswordBtn.addEventListener('click', () => {
+        passwordForm.style.display = 'none';
+        changePasswordBtn.style.display = 'inline';
+        resetForm();
+    });
+    
+    // Handle form submission
+    changePasswordForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        
+        // Hide previous alerts
+        successAlert.style.display = 'none';
+        errorAlert.style.display = 'none';
+        
+        const currentPassword = currentPasswordInput.value;
+        const newPassword = newPasswordInput.value;
+        const confirmPassword = confirmPasswordInput.value;
+        
+        
+        if (newPassword.length < 8) {
+            errorAlert.textContent = 'New password must be at least 8 characters long!';
+            errorAlert.style.display = 'block';
+            return;
+        }
+        
+        if (newPassword !== confirmPassword) {
+            errorAlert.textContent = 'New passwords do not match!';
+            errorAlert.style.display = 'block';
+            return;
+        }
+        
+        // Password validation - check for complexity requirements
+        const hasUpperCase = /[A-Z]/.test(newPassword);
+        const hasLowerCase = /[a-z]/.test(newPassword);
+        const hasNumbers = /\d/.test(newPassword);
+        const hasSpecialChar = /[!@#$%^&*(),.?":{}|<>]/.test(newPassword);
+        
+        if (!(hasUpperCase && hasLowerCase && hasNumbers && hasSpecialChar)) {
+            errorAlert.textContent = 'Password must include uppercase, lowercase, numbers, and special characters!';
+            errorAlert.style.display = 'block';
+            return;
+        }
+        
+        // Send API request to change password
+        fetch('api/change-password', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            },
+            body: JSON.stringify({
+                old_password: currentPassword,
+                new_password: newPassword
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 200) {
+                successAlert.style.display = 'block';
+                passwordForm.style.display = 'none';
+                changePasswordBtn.style.display = 'inline';
+            } else {
+                errorAlert.textContent = data.message;
+                errorAlert.style.display = 'block';
+                return;
+            }
+        })
+        .catch(error => {
+            errorAlert.textContent = 'An error occurred. Please try again.';
+            errorAlert.style.display = 'block';
+        });
+
+        resetForm();
+        
+        // Update password display
+        const passwordValue = document.querySelector('.up-info-value');
+        passwordValue.textContent = '••••••••';
+    });
+    
+    // Reset form fields and errors
+    function resetForm() {
+        changePasswordForm.reset();
+        errorAlert.style.display = 'none';
+    }
+    
+</script>
+{% block script %}{% endblock script %}
+
+<script>
+// Notification system
+function getCSRFToken() {
+  const name = "csrftoken=";
+  const cookies = document.cookie.split(";").map(c=>c.trim());
+  for (const c of cookies) if (c.startsWith(name)) return c.substring(name.length);
+  return "";
+}
+
+async function loadNotifications() {
+  try {
+    const resp = await fetch("/api/notifications/", {credentials: "include"});
+    if (!resp.ok) return;
+    const data = await resp.json();
+    const badge = document.getElementById("notifBadge");
+    if (badge) {
+      if (data.unread_count > 0) {
+        badge.style.display = "inline-flex";
+        badge.textContent = data.unread_count;
+      } else badge.style.display = "none";
+    }
+
+    const list = document.getElementById("notifList");
+    if (!list) return;
+    list.innerHTML = "";
+
+    if (!Array.isArray(data.notifications) || data.notifications.length === 0) {
+      const empty = document.createElement("div");
+      empty.className = "notif-menu__empty";
+      empty.innerHTML = `<i class="fa-regular fa-bell-slash"></i><span>No notifications yet.</span>`;
+      list.appendChild(empty);
+      return;
+    }
+
+    data.notifications.forEach(n => {
+      const item = document.createElement("div");
+      item.className = "notif-menu__item";
+      const timestamp = new Date(n.created_at).toLocaleString();
+      item.innerHTML = `
+        <a href="${n.url || '#'}" class="notif-menu__link">
+          <span class="notif-menu__message"${n.is_read ? ' style="opacity:0.65;"' : ''}>${n.message}</span>
+          <span class="notif-menu__time">${timestamp}</span>
+        </a>`;
+      list.appendChild(item);
+    });
+  } catch(e){console.error("Notification load failed", e);}
+}
+
+async function clearNotifications() {
+  try {
+    await fetch("/api/notifications/clear/", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-CSRFToken": getCSRFToken()},
+      credentials: "include"
+    });
+    loadNotifications();
+  } catch(e){console.error("Notification clear failed", e);}
+}
+
+// Initialize notification system when DOM is loaded
+document.addEventListener("DOMContentLoaded", ()=>{
+  // Only initialize if elements exist
+  if (document.getElementById('notifBell')) {
+    loadNotifications();
+    setInterval(loadNotifications, 10000);   // poll every 10 seconds
+    
+    const clearBtn = document.getElementById("clearNotifBtn");
+    if (clearBtn) {
+      clearBtn.addEventListener("click", e => {
+        e.preventDefault(); 
+        clearNotifications();
+      });
+    }
+
+    const notifToggle = document.getElementById("notifBell");
+    const notifMenu = document.getElementById("notifDropdown");
+    const notifWrapper = document.getElementById("notif-wrapper");
+
+    const closeNotifMenu = () => {
+      if (!notifMenu || !notifToggle) return;
+      notifMenu.classList.remove("is-open");
+      notifMenu.setAttribute("aria-hidden", "true");
+      notifToggle.setAttribute("aria-expanded", "false");
+      notifToggle.classList.remove("is-active");
+    };
+
+    if (notifToggle && notifMenu) {
+      notifToggle.addEventListener("click", evt => {
+        evt.preventDefault();
+        const willOpen = !notifMenu.classList.contains("is-open");
+        if (willOpen) {
+          notifMenu.classList.add("is-open");
+          notifMenu.setAttribute("aria-hidden", "false");
+          notifToggle.setAttribute("aria-expanded", "true");
+          notifToggle.classList.add("is-active");
+        } else {
+          closeNotifMenu();
+        }
+      });
+
+      document.addEventListener("click", evt => {
+        if (notifWrapper && !notifWrapper.contains(evt.target)) {
+          closeNotifMenu();
+        }
+      });
+
+      document.addEventListener("keydown", evt => {
+        if (evt.key === "Escape") {
+          closeNotifMenu();
+        }
+      });
+    }
+  }
+});
+</script>
+
+    <!-- PWA Service Worker Registration -->
+    <script>
+    (function() {
+        // 1. Register service worker so app can be "installable"
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', async () => {
+                try {
+                    const reg = await navigator.serviceWorker.register('/serviceworker.js', {
+                        scope: '/'
+                    });
+                    console.log('[PWA] Service Worker registered', reg);
+                } catch (err) {
+                    console.error('[PWA] Service Worker registration failed:', err);
+                }
+            });
+        }
+
+        // 2. Handle custom install prompt (Android Chrome)
+        let deferredPrompt = null;
+
+        window.addEventListener('beforeinstallprompt', (e) => {
+            // Stop Chrome from showing the mini-infobar
+            e.preventDefault();
+            deferredPrompt = e;
+            console.log('[PWA] beforeinstallprompt fired');
+
+            // Show our own UI
+            const installBtn = document.getElementById('pwaInstallBtn');
+            if (installBtn) {
+                // Position the button in the navbar if available, otherwise show at bottom
+                const navbarIcons = document.querySelector('.navbar-icons');
+                if (navbarIcons) {
+                    navbarIcons.appendChild(installBtn);
+                } else {
+                    installBtn.style.position = 'fixed';
+                    installBtn.style.bottom = '20px';
+                    installBtn.style.right = '20px';
+                    document.body.appendChild(installBtn);
+                }
+                
+                installBtn.style.display = 'inline-flex';
+                installBtn.addEventListener('click', async () => {
+                    // Show the browser prompt
+                    deferredPrompt.prompt();
+                    const choice = await deferredPrompt.userChoice;
+                    console.log('[PWA] userChoice:', choice.outcome);
+                    // Only allow prompting once
+                    deferredPrompt = null;
+                    installBtn.style.display = 'none';
+                }, { once: true });
+            }
+        });
+
+        // Detect if installed already
+        window.addEventListener('appinstalled', () => {
+            console.log('[PWA] App installed');
+            const installBtn = document.getElementById('pwaInstallBtn');
+            if (installBtn) {
+                installBtn.style.display = 'none';
+            }
+            const iosPrompt = document.getElementById('iosA2HS');
+            if (iosPrompt) {
+                iosPrompt.style.display = 'none';
+            }
+        });
+
+        // iOS Add to Home Screen prompt
+        const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+        const isInStandalone = window.matchMedia('(display-mode: standalone)').matches || 
+                             window.navigator.standalone === true;
+
+        if (isIos && !isInStandalone) {
+            const box = document.getElementById('iosA2HS');
+            const closeBtn = document.getElementById('iosDismiss');
+            if (box) {
+                // Show after a delay to let the page load
+                setTimeout(() => {
+                    box.style.display = 'block';
+                }, 5000);
+            }
+            if (closeBtn) {
+                closeBtn.addEventListener('click', () => {
+                    box.style.display = 'none';
+                    // Store in localStorage to not show again
+                    localStorage.setItem('iosA2HSDismissed', 'true');
+                });
+            }
+            
+            // Check if previously dismissed
+            if (localStorage.getItem('iosA2HSDismissed') === 'true') {
+                box.style.display = 'none';
+            }
+        }
+    })();
+    </script>
+</body>
+
+</html>

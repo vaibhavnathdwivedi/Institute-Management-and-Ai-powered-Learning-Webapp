@@ -1,0 +1,258 @@
+{% extends 'schools/base-v2.html' %}
+{% load static %}
+
+{% block headerTitle %}
+  Feature Hub
+{% endblock %}
+
+{% block style %}
+<link rel="stylesheet" href="{% static 'css/featurehub.css' %}">
+{% endblock %}
+
+{% block sidebarButtons %}{% endblock %}
+
+{% block content %}
+{% with user.first_name|default:user.get_full_name|default:user.username as display_name %}
+<section class="fh-scene" aria-label="Feature overview">
+  {% if feature_hero and feature_hero.role == 'student' %}
+    <section class="tdb-dash-hero" aria-label="Student hub spotlight">
+      <div class="tdb-dash-hero__panel">
+        <span class="tdb-dash-chip">
+          <i class="fa-solid fa-graduation-cap"></i>
+          Student Hub
+        </span>
+        <h1 class="tdb-dash-title">Welcome back, {{ display_name|capfirst }}.</h1>
+        <p class="tdb-dash-subtitle">
+          Your personalised learning journey is ready. Track assessments, launch practice, and celebrate every win with live insights.
+        </p>
+        <dl class="tdb-dash-metrics">
+          <div class="tdb-dash-metric">
+            <dt>Assessments active</dt>
+            <dd>{{ feature_hero.assessments_active|default:"0" }}</dd>
+            <span class="tdb-dash-hint">Awaiting submission</span>
+          </div>
+          <div class="tdb-dash-metric">
+            <dt>Practice sessions</dt>
+            <dd>{{ feature_hero.practice_sessions|default:"0" }}</dd>
+            <span class="tdb-dash-hint">Logged this term</span>
+          </div>
+          <div class="tdb-dash-metric">
+            <dt>Competition sets</dt>
+            <dd>{{ feature_hero.competition_sets|default:"0" }}</dd>
+            <span class="tdb-dash-hint">Ready to attempt</span>
+          </div>
+        </dl>
+        <div class="tdb-dash-hero__actions">
+          <a href="{% url 'dashboard' %}?section=assessment" class="fh-btn fh-btn-primary">
+            <i class="fa-solid fa-play"></i>
+            <span>Start Assessments</span>
+          </a>
+          <a href="#feature-deck" class="fh-btn fh-btn-primary">Explore Features</a>
+        </div>
+      </div>
+      <div class="tdb-dash-hero__canvas" aria-hidden="true">
+        <div class="tdb-orb tdb-orb--primary"></div>
+        <div class="tdb-orb tdb-orb--accent"></div>
+        <div class="tdb-hero-grid"></div>
+      </div>
+    </section>
+    </div>
+  {% elif feature_hero and feature_hero.role == 'teacher' %}
+    <section class="tdb-dash-hero tdb-dash-hero--educator" aria-label="Educator hub spotlight">
+      <div class="tdb-dash-hero__panel">
+        <span class="tdb-dash-chip">
+          <i class="fa-solid fa-chalkboard-user"></i>
+          Educator Hub
+        </span>
+        <h1 class="tdb-dash-title">Hi {{ display_name|capfirst }}, your classrooms are synced.</h1>
+        <p class="tdb-dash-subtitle">
+          Orchestrate assessments, track mastery, and activate support in seconds. Everything you need to guide learners lives here.
+        </p>
+        <dl class="tdb-dash-metrics">
+          <div class="tdb-dash-metric">
+            <dt>Classes assigned</dt>
+            <dd>{{ feature_hero.classes_assigned|default:"0" }}</dd>
+            <span class="tdb-dash-hint">Active cohorts</span>
+          </div>
+          <div class="tdb-dash-metric">
+            <dt>Students in roster</dt>
+            <dd>{{ feature_hero.students_in_roster|default:"0" }}</dd>
+            <span class="tdb-dash-hint">Across all classes</span>
+          </div>
+          <div class="tdb-dash-metric">
+            <dt>Questions answered</dt>
+            <dd>{{ feature_hero.forum_answers|default:"0" }}</dd>
+            <span class="tdb-dash-hint">Shared with students</span>
+          </div>
+        </dl>
+        <div class="tdb-dash-hero__actions">
+          <a href="{% url 'dashboard' %}?section=see-assessment" class="fh-btn fh-btn-ghost">
+            <i class="fa-solid fa-list-check"></i>
+            <span>My Assessments</span>
+          </a>
+          <a href="#feature-deck" class="fh-btn fh-btn-primary">Explore Features</a>
+          <a href="http://127.0.0.1:8000/forum/" class="fh-btn fh-btn-ghost">
+            <i class="fa-regular fa-comments"></i>
+            <span>Open Forum</span>
+          </a>
+        </div>
+      </div>
+      <div class="tdb-dash-hero__canvas" aria-hidden="true">
+        <div class="tdb-orb tdb-orb--primary"></div>
+        <div class="tdb-orb tdb-orb--accent"></div>
+        <div class="tdb-hero-grid"></div>
+      </div>
+    </section>
+  {% else %}
+    <div class="fh-hero">
+      <div class="fh-hero__content">
+        <span class="fh-chip">
+          <i class="fa-solid fa-compass"></i>
+          Feature Hub
+        </span>
+        <h1 class="fh-hero__title">Welcome back, {{ display_name|capfirst }}!</h1>
+        <p class="fh-hero__subtitle">
+          Slide into the tools you need most. Your learning universe updates in real-time - pick a lane and we'll light the path.
+        </p>
+        <div class="fh-hero__actions">
+          <a href="http://127.0.0.1:8000/dashboard/" class="fh-btn fh-btn-primary">
+            <i class="fa-solid fa-gauge-high"></i>
+            <span>Open Dashboard</span>
+          </a>
+          <a href="http://127.0.0.1:8000/forum/" class="fh-btn fh-btn-ghost">
+            <i class="fa-regular fa-comments"></i>
+            <span>Visit Forum</span>
+          </a>
+          <a href="http://127.0.0.1:8000/practicehub/select/" class="fh-btn fh-btn-primary">
+            <span>Go to Practice Hub</span>
+          </a>
+          <a href="http://127.0.0.1:8000/competitionhub/select/" class="fh-btn fh-btn-accent">
+            <span>Go to Competition Hub</span>
+          </a>
+          <a href="#feature-deck" class="fh-btn fh-btn-primary">Explore Features</a>
+        </div>
+        <dl class="fh-hero__metrics">
+          <div class="fh-metric-card">
+            <dt>Shortcuts live</dt>
+            <dd>{{ features|length }}</dd>
+            <span class="fh-metric-hint">Launch-ready</span>
+          </div>
+          <div class="fh-metric-card">
+            <dt>Last login</dt>
+            <dd>{% if user.last_login %}{{ user.last_login|date:"M d, Y" }}{% else %}Just now{% endif %}</dd>
+            <span class="fh-metric-hint">Stay in sync</span>
+          </div>
+          <div class="fh-metric-card">
+            <dt>Need help?</dt>
+            <dd>Forum</dd>
+            <span class="fh-metric-hint">Ask, learn, share</span>
+          </div>
+        </dl>
+      </div>
+      <div class="fh-hero__canvas" aria-hidden="true">
+        <div class="fh-orb fh-orb--primary"></div>
+        <div class="fh-orb fh-orb--accent"></div>
+        <div class="fh-grid fh-grid--floating"></div>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="fh-quick-actions" aria-label="Featured shortcuts">
+    {% for feature in features|slice:":3" %}
+      <a href="{% url 'dashboard' %}?section={{ feature.section }}" class="fh-quick-card" data-depth="{{ forloop.counter }}">
+        <span class="fh-quick-icon">
+          <i class="{{ feature.icon }}"></i>
+        </span>
+        <div class="fh-quick-body">
+          <span class="fh-quick-label">Featured</span>
+          <h3 class="fh-quick-title">{{ feature.name }}</h3>
+          <p class="fh-quick-text">{{ feature.desc }}</p>
+        </div>
+        <span class="fh-quick-arrow">
+          <i class="fa-solid fa-arrow-up-right"></i>
+        </span>
+      </a>
+    {% empty %}
+      <div class="fh-quick-empty">
+        <i class="fa-solid fa-meteor"></i>
+        <p>Your shortcuts will land here as they’re assigned.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endwith %}
+
+<section id="feature-deck" class="fh-deck" aria-label="Available features">
+  <header class="fh-deck__header">
+    <h2 class="fh-heading">Explore Your Learning Tools</h2>
+    <p class="fh-subheading">
+      Every card is a live doorway to a workflow—hover to preview motion, click to launch instantly.
+    </p>
+  </header>
+
+  <div class="fh-deck__grid">
+    {% for feature in features %}
+      <a href="{% url 'dashboard' %}?section={{ feature.section }}" class="fh-card" data-depth="{{ forloop.counter }}">
+        <span class="fh-card__bg" aria-hidden="true"></span>
+        <span class="fh-card__light" aria-hidden="true"></span>
+        <span class="fh-card__shadow" aria-hidden="true"></span>
+        <div class="fh-card__content">
+          <span class="fh-card__icon" aria-hidden="true">
+            <i class="{{ feature.icon }}"></i>
+          </span>
+          <div class="fh-card__text">
+            <h3>{{ feature.name }}</h3>
+            <p>{{ feature.desc }}</p>
+          </div>
+        </div>
+        <span class="fh-card__cta">
+          Explore
+          <i class="fa-solid fa-arrow-up-right"></i>
+        </span>
+      </a>
+    {% empty %}
+      <div class="fh-empty">
+        <i class="fa-solid fa-circle-info"></i>
+        <h3>No features assigned yet</h3>
+        <p>As your role evolves, shortcuts will appear here automatically.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="fh-runway" aria-label="Run your next move">
+  <header class="fh-runway__header">
+    <h2>Run your next move</h2>
+    <p>Shift seamlessly into the journeys that matter most right now.</p>
+  </header>
+  <div class="fh-runway__grid">
+    {% for feature in features|slice:":4" %}
+      <a href="{% url 'dashboard' %}?section={{ feature.section }}" class="fh-run-card" data-depth="{{ forloop.counter }}">
+        <span class="fh-run-card__icon">
+          <i class="{{ feature.icon }}"></i>
+        </span>
+        <div class="fh-run-card__body">
+          <span class="fh-run-card__eyebrow">Shortcut</span>
+          <h3>{{ feature.name }}</h3>
+          <p>{{ feature.desc }}</p>
+        </div>
+        <span class="fh-run-card__cta">
+          <i class="fa-solid fa-arrow-up-right"></i>
+        </span>
+      </a>
+    {% empty %}
+      <div class="fh-quick-empty">
+        <i class="fa-solid fa-meteor"></i>
+        <p>Assign features to surface instant actions here.</p>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
+
+{% block script %}
+  {# Include the attendance script for students #}
+  {% if feature_hero and feature_hero.role == 'student' %}
+    <script src="{% static 'js/schools/dash-student-attendance.js' %}"></script>
+  {% endif %}
+{% endblock %}

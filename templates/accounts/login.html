@@ -1,0 +1,63 @@
+{% extends "accounts/form.html" %}
+
+{% block pageTitle %}Login{% endblock pageTitle %}
+{% block formTitle %}Welcome back{% endblock formTitle %}
+{% block formSubtitle %}
+<p class="auth-card-subtitle">Access your Learnify workspace to monitor daily progress, send updates, and keep every stakeholder aligned.</p>
+{% if messages %}
+    {% for message in messages %}
+        {% if message.tags == 'error' %}
+        <div class="alert alert-danger" role="alert" style="color: #dc3545; background-color: #f8d7da; border: 1px solid #f5c6cb; padding: 10px; border-radius: 4px; margin-bottom: 20px;">
+            {{ message }}
+        </div>
+        {% elif message.tags == 'success' %}
+        <div class="alert alert-success" role="alert" style="color: #0f5132; background-color: #d1e7dd; border: 1px solid #badbcc; padding: 10px; border-radius: 4px; margin-bottom: 20px;">
+            {{ message }}
+        </div>
+        {% elif message.tags == 'warning' %}
+        <div class="alert alert-warning" role="alert" style="color: #664d03; background-color: #fff3cd; border: 1px solid #ffecb5; padding: 10px; border-radius: 4px; margin-bottom: 20px;">
+            {{ message }}
+        </div>
+        {% else %}
+        <div class="alert alert-info" role="alert" style="color: #055160; background-color: #cff4fc; border: 1px solid #b6effb; padding: 10px; border-radius: 4px; margin-bottom: 20px;">
+            {{ message }}
+        </div>
+        {% endif %}
+    {% endfor %}
+{% endif %}
+{% endblock formSubtitle %}
+
+{% block fields %}
+    <div class="auth-input-group">
+        <span class="auth-input-label">Email</span>
+        <div class="auth-input">
+            <span class="auth-input-icon"><i class="fa-solid fa-envelope-open-text"></i></span>
+            <input type="email" name="email" placeholder="name@example.com" autocomplete="email" required>
+        </div>
+    </div>
+    <div class="auth-input-group">
+        <span class="auth-input-label">Password</span>
+        <div class="auth-input">
+            <span class="auth-input-icon"><i class="fa-solid fa-lock"></i></span>
+            <input type="password" name="password" placeholder="Your password" autocomplete="current-password" required>
+            <button class="auth-input-action" type="button" data-password-toggle aria-label="Toggle password visibility">
+                <i class="fa-solid fa-eye"></i>
+            </button>
+        </div>
+    </div>
+    <div class="auth-card-helpers">
+        <label class="auth-checkbox">
+            <input type="checkbox" name="remember">
+            <span>Remember me</span>
+        </label>
+        <a class="auth-forgot" href="/accounts/forgot-password">Forgot password?</a>
+    </div>
+    <button type="submit" class="auth-card-button">
+        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        Login
+    </button>
+{% endblock fields %}
+
+{% block formFooter %}
+    <a href="/#contact">Need access? Talk to our team</a>
+{% endblock formFooter %}

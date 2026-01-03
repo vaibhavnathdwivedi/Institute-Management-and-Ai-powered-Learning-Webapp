@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    {% load static %}
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Practice Session</title>
+    <link rel="stylesheet" href="{% static 'css/theme-v2.css' %}?v=20251010">
+    <link rel="stylesheet" href="{% static 'css/assessment-player.css' %}?v=20251010">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: var(--font-sans);
+            min-height: 100vh;
+            padding: clamp(24px, 4vw, 48px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .assessment-card {
+            background: var(--gradient-card);
+            border: 1px solid rgba(0, 188, 212, 0.26);
+            border-radius: var(--radius-xl);
+            box-shadow: 0 40px 85px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.35), rgba(0, 188, 212, 0.35));
+            padding: clamp(20px, 3vw, 28px);
+        }
+
+        .card-header h4 {
+            margin: 0;
+            color: var(--text-strong);
+        }
+
+        .timer-container span,
+        .timer-container small,
+        .card-header .badge {
+            background: rgba(10, 18, 31, 0.75);
+            border: 1px solid rgba(0, 188, 212, 0.24);
+            color: var(--text);
+        }
+
+        .card-body {
+            background: transparent;
+            padding: clamp(24px, 4vw, 36px);
+        }
+
+        .progress {
+            height: 8px;
+            background: rgba(10, 18, 31, 0.65);
+            border-radius: 999px;
+            border: 1px solid rgba(0, 188, 212, 0.18);
+        }
+
+        .progress-bar {
+            background: linear-gradient(135deg, rgba(0, 188, 212, 0.9), rgba(139, 92, 246, 0.92));
+        }
+
+        .question-text {
+            background: rgba(6, 12, 22, 0.92);
+            border-radius: var(--radius-lg);
+            border-left: 4px solid rgba(0, 188, 212, 0.45);
+            padding: clamp(18px, 3vw, 26px);
+            color: var(--text);
+        }
+
+        .image-container {
+            text-align: center;
+            border: 2px dashed rgba(0, 188, 212, 0.24);
+            border-radius: var(--radius-lg);
+            padding: 20px;
+            background: rgba(8, 15, 27, 0.85);
+        }
+
+        .image-container img {
+            border-radius: var(--radius);
+            box-shadow: 0 24px 55px rgba(0, 0, 0, 0.45);
+        }
+
+         .list-group-item {
+            cursor: pointer;
+            border: 1px solid rgba(0, 188, 212, 0.2);
+            border-radius: var(--radius);
+            background: rgba(6, 12, 22, 0.92);
+            color: var(--text);
+            transition: transform var(--transition), border-color var(--transition), box-shadow var(--transition), background var(--transition);
+            margin-bottom: 12px;
+            padding: var(--space-3) var(--space-4);
+            display: flex;
+            align-items: center;
+            gap: var(--space-3);
+        }
+
+        .list-group-item:hover {
+            border-color: rgba(0, 188, 212, 0.45);
+            box-shadow: 0 26px 55px rgba(0, 188, 212, 0.18);
+            transform: translateY(-2px);
+        }
+
+        .list-group-item label {
+            flex: 1;
+            margin: 0;
+            color: var(--text);
+        }
+
+        .list-group-item input[type="radio"] {
+            accent-color: var(--primary);
+            width: 18px;
+            height: 18px;
+        }
+
+.list-group-item.active,
+.list-group-item input[type="radio"]:checked + label {
+    background: rgba(0, 188, 212, 0.12);
+    border-color: rgba(0, 188, 212, 0.45);
+}
+
+.list-group-item.selected {
+    background: rgba(0, 188, 212, 0.12);
+    border-color: rgba(0, 188, 212, 0.45);
+    box-shadow: 0 26px 55px rgba(0, 188, 212, 0.18);
+}
+
+.list-group-item label {
+    cursor: pointer;
+    color: inherit;
+}
+
+.btn-custom,
+.btn-outline-secondary {
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: var(--radius);
+            background: rgba(10, 18, 31, 0.8);
+            border: 1px solid rgba(0, 188, 212, 0.24);
+            color: var(--text-strong);
+            transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+        }
+
+        .btn-custom:hover,
+        .btn-outline-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 24px 55px rgba(0, 188, 212, 0.25);
+            border-color: rgba(0, 188, 212, 0.45);
+        }
+
+        .btn-custom.btn-primary {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.9), rgba(0, 188, 212, 0.95));
+            border-color: rgba(0, 188, 212, 0.3);
+        }
+
+        .btn-outline-danger {
+            background: rgba(248, 113, 113, 0.15);
+            border-color: rgba(248, 113, 113, 0.4);
+            color: rgba(248, 113, 113, 0.92);
+        }
+
+        .btn-outline-danger:hover {
+            box-shadow: 0 24px 55px rgba(248, 113, 113, 0.25);
+            border-color: rgba(248, 113, 113, 0.6);
+        }
+
+        .alert {
+            border-radius: var(--radius);
+            border: 1px solid rgba(0, 188, 212, 0.24);
+            background: rgba(10, 18, 31, 0.85);
+            color: var(--text);
+        }
+
+        .alert-success {
+            background: rgba(16, 185, 129, 0.18);
+            border-color: rgba(16, 185, 129, 0.4);
+            color: rgba(16, 185, 129, 0.92);
+        }
+
+        .alert-danger {
+            background: rgba(248, 113, 113, 0.18);
+            border-color: rgba(248, 113, 113, 0.45);
+            color: rgba(248, 113, 113, 0.92);
+        }
+
+        .alert-warning {
+            background: rgba(250, 204, 21, 0.18);
+            border-color: rgba(250, 204, 21, 0.4);
+            color: rgba(250, 204, 21, 0.92);
+        }
+
+        .explanation-box {
+            background: rgba(12, 46, 64, 0.55);
+            border-radius: var(--radius);
+            border: 1px solid rgba(0, 188, 212, 0.26);
+            padding: var(--space-3) var(--space-4);
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            {% if q %}
+            <div class="card assessment-card">
+                <div class="card-header">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h4 class="mb-0"><i class="fas fa-graduation-cap me-2"></i>Practice Session</h4>
+                        <div class="d-flex align-items-center">
+                            <div class="timer-container me-3">
+                                <span id="sessionTimer" class="badge">00:00:00</span>
+                                <small>Session Time</small>
+                            </div>
+                            <span class="badge">Question {{ progress.current }} of {{ progress.total }}</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+
+                    <!-- Progress Bar -->
+                    <div class="progress mb-4">
+                        <div class="progress-bar bg-primary" id="progressBar" style="width: {% widthratio progress.current progress.total 100 %}%"></div>
+                    </div>
+
+                    <!-- Question -->
+                    <div class="mb-4">
+                        <h5 class="mb-3"><i class="fas fa-question-circle text-primary me-2"></i>Question:</h5>
+                        <div class="question-text">
+                            {{ q.text|linebreaks }}
+                        </div>
+                    </div>
+
+                    <!-- Image (if exists) -->
+                    {% if q.image %}
+                    <div class="mb-4">
+                        <h5 class="mb-3"><i class="fas fa-image text-primary me-2"></i>Image:</h5>
+                        <div class="image-container">
+<a href="{{ q.image.url }}" target="_blank">
+                                <img src="{{ q.image.url }}" class="img-fluid rounded shadow" alt="Question Image"
+                                     onerror="this.onerror=null; this.style.display='none'; this.nextElementSibling.style.display='block';">
+                            </a>
+                            <div class="alert alert-warning" style="display: none;">
+                                <i class="fas fa-exclamation-triangle me-2"></i>
+                                Image could not be loaded: {{ q.image.url }}
+                            </div>
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Options Form -->
+                    <form id="answerForm">
+                        {% csrf_token %}
+                        <div class="mb-4">
+                            <h5 class="mb-3"><i class="fas fa-list text-primary me-2"></i>Choose your answer:</h5>
+                            <div class="list-group">
+                                <div class="list-group-item">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="selected_option" id="optionA" value="A">
+                                        <label class="form-check-label w-100" for="optionA">
+                                            <strong>A.</strong> {{ q.option_a }}
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="selected_option" id="optionB" value="B">
+                                        <label class="form-check-label w-100" for="optionB">
+                                            <strong>B.</strong> {{ q.option_b }}
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="selected_option" id="optionC" value="C">
+                                        <label class="form-check-label w-100" for="optionC">
+                                            <strong>C.</strong> {{ q.option_c }}
+                                        </label>
+                                    </div>
+                                </div>
+                                <div class="list-group-item">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="radio" name="selected_option" id="optionD" value="D">
+                                        <label class="form-check-label w-100" for="optionD">
+                                            <strong>D.</strong> {{ q.option_d }}
+                                        </label>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="mb-4">
+                            <button type="button" id="submitBtn" class="btn btn-primary btn-custom me-2" disabled>
+                                <i class="fas fa-check me-2"></i>Submit Answer
+                            </button>
+                            <button type="button" id="skipBtn" class="btn btn-outline-secondary btn-custom">
+                                <i class="fas fa-forward me-2"></i>Skip Question
+                            </button>
+                            <button type="button" id="nextBtn" class="btn btn-success btn-custom" style="display: none;">
+                                <i class="fas fa-arrow-right me-2"></i>Next Question
+                            </button>
+                            <button type="button" id="endSessionBtn" class="btn btn-danger btn-custom" style="display: none;">
+                                <i class="fas fa-stop me-2"></i>End Session
+                            </button>
+                        </div>
+
+                        <div id="feedback" class="mb-4"></div>
+
+                        <div id="explanation" class="mb-4" style="display: none;">
+                            <div class="alert alert-info">
+                                <h6><i class="fas fa-lightbulb me-2"></i>Explanation:</h6>
+                                <div id="explanationText"></div>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            {% else %}
+            <div class="alert alert-danger">
+                <h4><i class="fas fa-exclamation-triangle me-2"></i>Error Loading Question</h4>
+                <p>No question data is available. This might be due to:</p>
+                <ul>
+                    <li>No questions found for the selected criteria</li>
+                    <li>Session expired or corrupted</li>
+                    <li>Database connection issues</li>
+                </ul>
+                <div class="mt-3">
+                    <a href="{% url 'practicehub:assessment_selection' %}" class="btn btn-primary me-2">
+                        <i class="fas fa-redo me-2"></i>Start New Session
+                    </a>
+                    <a href="{% url 'practicehub:manage_questions' %}" class="btn btn-outline-primary">
+                        <i class="fas fa-book me-2"></i>Browse Questions
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Assessment functional<script>
+document.addEventListener('DOMContentLoaded', function() {
+    console.log('Assessment player loaded');
+
+    const radios = document.querySelectorAll('input[name="selected_option"]');
+    const submitBtn = document.getElementById('submitBtn');
+    const skipBtn = document.getElementById('skipBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const endSessionBtn = document.getElementById('endSessionBtn');
+    const feedback = document.getElementById('feedback');
+    const explanation = document.getElementById('explanation');
+    const explanationText = document.getElementById('explanationText');
+    const form = document.getElementById('answerForm');
+
+    // Session timer variables
+    let sessionStartTime = Date.now();
+    let sessionTimer;
+    const sessionTimerDisplay = document.getElementById('sessionTimer');
+
+    console.log('Elements found:', {
+        radios: radios.length,
+        submitBtn: submitBtn,
+        skipBtn: skipBtn,
+        nextBtn: nextBtn,
+        feedback: feedback,
+        form: form,
+        sessionTimerDisplay: sessionTimerDisplay
+    });
+
+    // Session timer functions
+    function startSessionTimer() {
+        if (sessionTimerDisplay) {
+            sessionTimer = setInterval(() => {
+                const elapsed = Date.now() - sessionStartTime;
+                const hours = Math.floor(elapsed / 3600000);
+                const minutes = Math.floor((elapsed % 3600000) / 60000);
+                const seconds = Math.floor((elapsed % 60000) / 1000);
+
+                const timeString = String(hours).padStart(2, '0') + ':' +
+                                 String(minutes).padStart(2, '0') + ':' +
+                                 String(seconds).padStart(2, '0');
+
+                sessionTimerDisplay.textContent = timeString;
+            }, 1000);
+        }
+    }
+
+    function stopSessionTimer() {
+        if (sessionTimer) {
+            clearInterval(sessionTimer);
+            // Store the final time in session storage for the summary
+            const totalElapsed = Date.now() - sessionStartTime;
+            sessionStorage.setItem('sessionTotalTime', totalElapsed);
+        }
+    }
+
+    // Start the session timer
+    startSessionTimer();
+
+    // Enable submit when option selected
+    radios.forEach(radio => {
+        radio.addEventListener('change', function() {
+            console.log('Radio button changed:', this.value);
+            submitBtn.disabled = false;
+
+            // Highlight the selected option
+            document.querySelectorAll('.list-group-item').forEach(item => item.classList.remove('selected'));
+            this.closest('.list-group-item').classList.add('selected');
+        });
+    });
+
+    // Skip functionality
+    skipBtn.addEventListener('click', async function() {
+        console.log('Skip button clicked');
+
+        try {
+            const formData = new FormData();
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            if (csrfToken) {
+                formData.append('csrfmiddlewaretoken', csrfToken.value);
+                formData.append('skip', 'true');
+
+                const response = await fetch("{% url 'practicehub:submit_answer' session.id %}", {
+                    method: "POST",
+                    headers: {"X-CSRFToken": csrfToken.value},
+                    body: formData
+                });
+
+                console.log('Skip response status:', response.status);
+                const data = await response.json();
+                console.log('Skip response data:', data);
+
+                if (response.ok && !data.error) {
+                    feedback.innerHTML = `
+                        <div class="alert alert-warning">
+                            <i class="fas fa-forward me-2"></i>
+                            <strong>Question Skipped!</strong>
+                        </div>
+                    `;
+
+                    if (data.explanation) {
+                        explanationText.textContent = data.explanation;
+                        explanation.style.display = 'block';
+                    }
+
+                    // Show Next and End Session buttons and hide others
+                    submitBtn.style.display = 'none';
+                    skipBtn.style.display = 'none';
+                    nextBtn.style.display = 'inline-block';
+                    endSessionBtn.style.display = 'inline-block';
+
+                } else {
+                    feedback.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Error:</strong> ${data.error || 'Failed to skip question'}
+                        </div>
+                    `;
+                }
+            } else {
+                console.error('CSRF token not found');
+                feedback.innerHTML = '<div class="alert alert-danger">Security token missing. Please refresh the page.</div>';
+            }
+
+        } catch (error) {
+            console.error('Skip error:', error);
+            feedback.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Network Error:</strong> ${error.message}
+                </div>
+            `;
+        }
+    });
+
+    // Submit functionality
+    submitBtn.addEventListener('click', async function() {
+        console.log('Submit button clicked');
+        const selectedOption = document.querySelector('input[name="selected_option"]:checked');
+        if (!selectedOption) {
+            console.log('No option selected');
+            return;
+        }
+
+        console.log('Submitting answer:', selectedOption.value);
+
+        try {
+            const formData = new FormData(form);
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+
+            if (csrfToken) {
+                const response = await fetch("{% url 'practicehub:submit_answer' session.id %}", {
+                    method: "POST",
+                    headers: {"X-CSRFToken": csrfToken.value},
+                    body: formData
+                });
+
+                console.log('Submit response status:', response.status);
+                const data = await response.json();
+                console.log('Submit response data:', data);
+
+                if (response.ok && !data.error) {
+                    if (data.correct) {
+                        feedback.innerHTML = `
+                            <div class="alert alert-success">
+                                <i class="fas fa-check-circle me-2"></i>
+                                <strong>Correct! Well done!</strong>
+                            </div>
+                        `;
+                    } else {
+                        feedback.innerHTML = `
+                            <div class="alert alert-danger">
+                                <i class="fas fa-times-circle me-2"></i>
+                                <strong>Incorrect!</strong> Correct answer: ${data.correct_option}
+                            </div>
+                        `;
+                    }
+
+                    if (data.explanation) {
+                        explanationText.textContent = data.explanation;
+                        explanation.style.display = 'block';
+                    }
+
+                    // Show Next and End Session buttons and hide Submit/Skip
+                    submitBtn.style.display = 'none';
+                    skipBtn.style.display = 'none';
+                    nextBtn.style.display = 'inline-block';
+                    endSessionBtn.style.display = 'inline-block';
+
+                } else {
+                    feedback.innerHTML = `
+                        <div class="alert alert-danger">
+                            <i class="fas fa-exclamation-triangle me-2"></i>
+                            <strong>Error:</strong> ${data.error || 'Failed to submit answer'}
+                        </div>
+                    `;
+                }
+            } else {
+                console.error('CSRF token not found');
+                feedback.innerHTML = '<div class="alert alert-danger">Security token missing. Please refresh the page.</div>';
+            }
+
+        } catch (error) {
+            console.error('Submit error:', error);
+            feedback.innerHTML = `
+                <div class="alert alert-danger">
+                    <i class="fas fa-exclamation-triangle me-2"></i>
+                    <strong>Network Error:</strong> ${error.message}
+                </div>
+            `;
+        }
+    });
+
+    // End Session button functionality
+    endSessionBtn.addEventListener('click', async function() {
+        console.log('End Session button clicked');
+        stopSessionTimer();
+
+        try {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            if (csrfToken) {
+                const formData = new FormData();
+                formData.append('csrfmiddlewaretoken', csrfToken.value);
+                formData.append('end_session', 'true');
+
+                await fetch("{% url 'practicehub:finish_session' session.id %}", {
+                    method: "POST",
+                    headers: {"X-CSRFToken": csrfToken.value},
+                    body: formData
+                });
+
+                window.location.href = `/practicehub/summary/{{ session.id }}/`;
+            } else {
+                console.error('CSRF token not found');
+                window.location.href = `/practicehub/summary/{{ session.id }}/`;
+            }
+        } catch (error) {
+            console.error('Error finishing session:', error);
+            window.location.href = `/practicehub/summary/{{ session.id }}/`;
+        }
+    });
+
+    // Next button functionality
+    nextBtn.addEventListener('click', async function() {
+        console.log('Next button clicked');
+
+        try {
+            const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]');
+            if (csrfToken) {
+                const response = await fetch("{% url 'practicehub:finish_session' session.id %}", {
+                    method: "POST",
+                    headers: {"X-CSRFToken": csrfToken.value}
+                });
+
+                console.log('Next response status:', response.status);
+
+                if (response.ok) {
+                    const data = await response.json();
+                    console.log('Next response data:', data);
+
+                    if (data.done) {
+                        stopSessionTimer();
+                        window.location.href = `/practicehub/summary/{{ session.id }}/`;
+                    } else {
+                        window.location.reload();
+                    }
+                } else {
+                    console.error('Error calling finish_session for next');
+                    window.location.reload();
+                }
+            } else {
+                console.error('CSRF token not found');
+                window.location.reload();
+            }
+        } catch (error) {
+            console.error('Error advancing to next question:', error);
+            window.location.reload();
+        }
+    });
+
+    console.log('Assessment player initialized successfully');
+});
+
+</script>
+</body>
+</html>

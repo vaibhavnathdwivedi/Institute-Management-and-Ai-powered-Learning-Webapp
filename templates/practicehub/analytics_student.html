@@ -1,0 +1,49 @@
+{% extends "schools/base.html" %}
+{% block content %}
+<h3>{{ student.get_full_name|default:student.username }} – Practice Performance</h3>
+
+<h5>Average by Subject</h5>
+<canvas id="bySubject"></canvas>
+
+<h5 class="mt-4">Weak Topics</h5>
+<ul>
+  {% for t in weak_topics %}
+    <li><strong>{{ t.topic }}</strong> – Avg {{ t.avg_percent }}%</li>
+  {% empty %}
+    <li>No data yet.</li>
+  {% endfor %}
+</ul>
+
+<h5 class="mt-4">Recent Sessions</h5>
+<div class="table-scroll-x">
+  <table class="table pd-table">
+    <thead><tr><th>Date</th><th>Std</th><th>Subject</th><th>Topic</th><th>Score</th></tr></thead>
+    <tbody>
+    {% for s in sessions %}
+      <tr>
+        <td>{{ s.completed_at|date:"Y-m-d H:i" }}</td>
+        <td>{{ s.standard }}</td>
+        <td>{{ s.subject.name }}</td>
+        <td>{{ s.topic.name }}</td>
+        <td>{{ s.correct_count }}/{{ s.total_questions }} ({{ s.score }}%)</td>
+      </tr>
+    {% empty %}
+      <tr><td colspan="5">No sessions yet.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('bySubject').getContext('2d');
+const labels = [{% for it in per_subject %}'{{ it.subject }}',{% endfor %}];
+const data = [{% for it in per_subject %}{{ it.avg_percent }},{% endfor %}];
+
+new Chart(ctx, {
+  type: 'line',
+  data: { labels: labels, datasets: [{ label: 'Avg %', data: data, tension: 0.3 }] },
+  options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+});
+</script>
+{% endblock %}

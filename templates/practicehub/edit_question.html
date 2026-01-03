@@ -1,0 +1,10 @@
+{% extends "schools/base.html" %}
+{% block content %}
+<h3>Edit Question</h3>
+<form method="post" enctype="multipart/form-data" class="mt-3">
+  {% csrf_token %}
+  {{ form.as_p }}
+  <button class="btn btn-primary">Update</button>
+  <a class="btn btn-secondary" href="{% url 'practicehub:manage_questions' %}">Cancel</a>
+</form>
+{% endblock %}

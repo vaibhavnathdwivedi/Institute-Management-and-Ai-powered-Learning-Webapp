@@ -1,0 +1,113 @@
+{% extends "schools/base-v2.html" %}
+{% load static %}
+
+{% block headerTitle %}
+  Competition Hub Admin
+{% endblock %}
+
+{% block style %}
+  <link rel="stylesheet" href="{% static 'css/hub-admin.css' %}?v=20251010">
+{% endblock %}
+
+{% block content %}
+  <section class="ha-hero ha-hero--competition">
+    <div class="ha-hero__content">
+      <span class="ha-chip ha-chip--dark">
+        <i class="fa-solid fa-star"></i>
+        Competition Hub
+      </span>
+      <h1 class="ha-hero__title">Add a new competition question</h1>
+      <p class="ha-hero__subtitle">
+        Capture syllabus alignment, options, and difficulty so the bank stays ready for upcoming olympiads and tests.
+      </p>
+      <div class="ha-hero__actions">
+        <a href="{% url 'competitionhub:manage_questions' %}" class="ha-btn ha-btn--ghost">
+          <i class="fa-solid fa-list-check"></i>
+          <span>Back to manage questions</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <section class="ha-panel">
+    <form method="post" enctype="multipart/form-data" class="tdb-form ha-form" novalidate>
+      {% csrf_token %}
+      {{ form.media }}
+      {% for hidden in form.hidden_fields %}
+        {{ hidden }}
+      {% endfor %}
+
+      {% if form.non_field_errors %}
+        <div class="tdb-note tdb-note--error">
+          {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      <div class="tdb-form-grid tdb-form-grid--md">
+        {% for field in form.visible_fields %}
+          <div class="tdb-form-field">
+            <label class="tdb-field-label" for="{{ field.id_for_label }}">{{ field.label }}</label>
+            {{ field }}
+            {% if field.help_text %}
+              <p class="tdb-field-help">{{ field.help_text }}</p>
+            {% endif %}
+            {% for error in field.errors %}
+              <p class="tdb-note tdb-note--error">{{ error }}</p>
+            {% endfor %}
+          </div>
+        {% endfor %}
+      </div>
+
+      <div class="tdb-form-actions">
+        <button type="submit" class="ha-btn ha-btn--primary">
+          <i class="fa-solid fa-floppy-disk"></i>
+          <span>Save question</span>
+        </button>
+        <a href="{% url 'competitionhub:manage_questions' %}" class="ha-btn ha-btn--ghost">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Cancel</span>
+        </a>
+      </div>
+    </form>
+  </section>
+{% endblock %}
+
+{% block script %}
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      const typeField = document.getElementById('id_question_type');
+      const optionIds = ['id_option_a', 'id_option_b', 'id_option_c', 'id_option_d'];
+      const optionInputs = optionIds.map((id) => document.getElementById(id)).filter(Boolean);
+      const correctLabel = document.querySelector('label[for="id_correct_option"]');
+
+      function toggleOptionBlocks() {
+        const isNumeric = typeField && typeField.value === 'NUMERICAL TYPE';
+        optionInputs.forEach((input) => {
+          if (!input) {
+            return;
+          }
+          const wrapper = input.closest('.tdb-form-field') || input.closest('p') || input.parentElement;
+          if (isNumeric) {
+            input.removeAttribute('required');
+            if (wrapper) {
+              wrapper.style.display = 'none';
+            }
+          } else if (wrapper) {
+            wrapper.style.display = '';
+          }
+        });
+
+        if (correctLabel) {
+          correctLabel.textContent = isNumeric ? 'Correct numeric answer' : 'Correct option (A/B/C/D)';
+        }
+      }
+
+      if (typeField) {
+        typeField.addEventListener('change', toggleOptionBlocks);
+        toggleOptionBlocks();
+      }
+    });
+  </script>
+{% endblock %}

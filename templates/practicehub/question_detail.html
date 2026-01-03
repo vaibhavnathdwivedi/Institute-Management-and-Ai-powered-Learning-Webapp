@@ -1,0 +1,20 @@
+{% extends "schools/base.html" %}
+{% block content %}
+<h3>Question Details</h3>
+<p><strong>Difficulty:</strong> {{ q.get_difficulty_display }}</p>
+<p><strong>Standard:</strong> {{ q.standard }} |
+<strong>Subject:</strong> {{ q.subject }} |
+<strong>Topic:</strong> {{ q.topic }} |
+<strong>Subtopic:</strong> {{ q.subtopic|default:"—" }}</p>
+<p><strong>Question:</strong><br>{{ q.text|linebreaks }}</p>
+{% if q.image %}<img src="{{ q.image.url }}" alt="" class="img-fluid my-2">{% endif %}
+<ol type="A">
+  <li>{{ q.option_a }}</li>
+  <li>{{ q.option_b }}</li>
+  <li>{{ q.option_c }}</li>
+  <li>{{ q.option_d }}</li>
+</ol>
+<p><strong>Correct:</strong> {{ q.correct_option }}</p>
+{% if q.explanation %}<p><strong>Explanation:</strong><br>{{ q.explanation|linebreaks }}</p>{% endif %}
+<a class="btn btn-secondary" href="{% url 'practicehub:manage_questions' %}">Back</a>
+{% endblock %}

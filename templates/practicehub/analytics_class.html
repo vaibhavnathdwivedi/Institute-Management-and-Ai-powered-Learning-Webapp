@@ -1,0 +1,43 @@
+{% extends "schools/base.html" %}
+{% block content %}
+<h3>Practice Hub Analytics (Class)</h3>
+
+<h5>Class Average by Subject</h5>
+<canvas id="bySubject"></canvas>
+
+<h5 class="mt-4">Struggle Topics</h5>
+<ul>
+  {% for t in struggle_topics %}
+    <li><strong>{{ t.topic }}</strong> ({{ t.subject }}) – Avg {{ t.avg_percent }}%</li>
+  {% empty %}
+    <li>No data yet.</li>
+  {% endfor %}
+</ul>
+
+<h5 class="mt-4">Students</h5>
+<div class="table-scroll-x">
+  <table class="table pd-table">
+    <thead><tr><th>Name</th></tr></thead>
+    <tbody>
+    {% for s in students %}
+      <tr><td><a href="{% url 'practicehub:student_detail' s.id %}">{{ s.get_full_name|default:s.username }}</a></td></tr>
+    {% empty %}
+      <tr><td>No students found.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('bySubject').getContext('2d');
+const labels = [{% for it in subject_stats %}'{{ it.subject }}',{% endfor %}];
+const data = [{% for it in subject_stats %}{{ it.avg_percent }},{% endfor %}];
+
+new Chart(ctx, {
+  type: 'bar',
+  data: { labels: labels, datasets: [{ label: 'Avg %', data: data }] },
+  options: { responsive: true, scales: { y: { beginAtZero: true, max: 100 } } }
+});
+</script>
+{% endblock %}

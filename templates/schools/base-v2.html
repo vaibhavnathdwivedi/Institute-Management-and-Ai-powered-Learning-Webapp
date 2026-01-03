@@ -1,0 +1,571 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Teacher Dashboard</title>
+  
+  <!-- PWA: app manifest -->
+  <link rel="manifest" href="{% static 'pwa/manifest.json' %}?v=20251010">
+  <meta name="theme-color" content="#0d6efd">
+
+  <!-- PWA: iOS compatibility -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="THT Learnify">
+  <link rel="apple-touch-icon" href="{% static 'pwa/icons/icon-192x192.png' %}">
+
+  <link rel="stylesheet" href="{% static 'css/theme-v2.css' %}?v=20251010">
+  <link rel="stylesheet" href="{% static 'css/teacher-dashboard-v2.css' %}?v=20251010">
+  {% block style %}{% endblock %}
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+</head>
+<body class="bg ui-shell">
+  <form id="csrf-token-form" style="display:none;" aria-hidden="true">
+    {% csrf_token %}
+  </form>
+  <div class="tdb-v2 {% if hide_sidebar %}tdb-no-sidebar{% endif %}">
+    <aside id="tdbSidebar"
+           class="tdb-sidebar"
+           role="navigation"
+           aria-label="Primary navigation"
+           aria-hidden="false">
+      <!-- THT Learnify branding removed from dashboard -->
+      <nav class="tdb-nav" role="navigation">
+        {% block sidebarButtons %}{% endblock %}
+      </nav>
+      <button class="tdb-sidebar-toggle"
+              type="button"
+              aria-label="Toggle sidebar"
+              aria-controls="tdbSidebar"
+              aria-expanded="false">
+        <i class="fa-solid fa-bars"></i>
+      </button>
+    </aside>
+    <div class="tdb-sidebar-backdrop" hidden></div>
+
+    <main class="tdb-main" role="main">
+      <header class="tdb-topbar" role="banner">
+        <div class="tdb-topbar-left">
+          <button class="tdb-btn-icon tdb-topbar-menu"
+                  type="button"
+                  aria-label="Toggle sidebar"
+                  aria-controls="tdbSidebar"
+                  aria-expanded="false">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="tdb-topbar-title">{% block headerTitle %}Dashboard{% endblock %}</div>
+        </div>
+        <div class="tdb-topbar-actions">
+          <a href="{% url 'featurehub' %}" class="tdb-btn tdb-btn-ghost tdb-btn-home">
+            <i class="fa-solid fa-house"></i>
+            <span>Home</span>
+          </a>
+          <a href="{% url 'accounts:logout' %}" class="tdb-btn tdb-btn-ghost">
+            <i class="fas fa-sign-out-alt"></i>
+            <span>Logout</span>
+          </a>
+          
+          <!-- 🔔 Notification Button -->
+          <div class="notif-wrapper me-3" id="notif-wrapper">
+            <button class="notif-toggle"
+                    id="notifBell"
+                    type="button"
+                    aria-label="Toggle notifications"
+                    aria-haspopup="true"
+                    aria-expanded="false">
+              <span class="notif-icon" aria-hidden="true">
+                <i class="fa-regular fa-bell"></i>
+              </span>
+              <span class="notif-label">Alerts</span>
+              <span id="notifBadge" class="notif-badge"></span>
+            </button>
+
+            <div id="notifDropdown"
+                 class="notif-menu"
+                 role="menu"
+                 aria-labelledby="notifBell"
+                 aria-hidden="true">
+              <div class="notif-menu__header">
+                <strong>Notifications</strong>
+                <button id="clearNotifBtn" class="notif-menu__clear" type="button">Clear all</button>
+              </div>
+              <div id="notifList" class="notif-menu__list"></div>
+            </div>
+          </div>
+          <button class="theme-toggle"
+                  type="button"
+                  id="themeToggle"
+                  aria-label="Switch to light theme">
+            <span class="theme-toggle__icon theme-toggle__icon--moon" aria-hidden="true">
+              <i class="fa-solid fa-moon"></i>
+            </span>
+            <span class="theme-toggle__track" aria-hidden="true">
+              <span class="theme-toggle__thumb"></span>
+            </span>
+            <span class="theme-toggle__icon theme-toggle__icon--sun" aria-hidden="true">
+              <i class="fa-solid fa-sun"></i>
+            </span>
+          </button>
+          <button class="tdb-btn tdb-btn-light profile-toggle"
+                  type="button"
+                  aria-label="Toggle profile panel"
+                  aria-controls="profilePanel"
+                  aria-expanded="false">
+            <i class="fa-regular fa-user"></i>
+            <span>Profile</span>
+          </button>
+        </div>
+      </header>
+
+      <div class="tdb-main-layout">
+        <section class="tdb-content" aria-live="polite">
+          {% block content %}{% endblock %}
+        </section>
+
+        <section id="profilePanel" class="tdb-profile-popover" aria-label="Profile summary" hidden>
+          <div class="tdb-profile-card" role="dialog">
+            <header class="tdb-profile-card__header">
+              <div class="tdb-profile-card__identity">
+                <h2 class="tdb-profile-card__title">
+                  {% if user.get_full_name %}
+                    {{ user.get_full_name }}
+                  {% else %}
+                    {{ user.username }}
+                  {% endif %}
+                </h2>
+                <p class="tdb-profile-card__subtitle">
+                  {{ user.email|default:"No email on file" }}
+                </p>
+              </div>
+              <button class="tdb-profile-card__close"
+                      type="button"
+                      aria-label="Close profile panel">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </header>
+
+            <dl class="tdb-profile-card__details">
+              <div class="tdb-profile-card__item">
+                <dt>Username</dt>
+                <dd>{{ user.username }}</dd>
+              </div>
+              <div class="tdb-profile-card__item">
+                <dt>Role</dt>
+                <dd>{{ user.role|capfirst|default:"—" }}</dd>
+              </div>
+              <div class="tdb-profile-card__item">
+                <dt>Last login</dt>
+                <dd>
+                  {% if user.last_login %}
+                    {{ user.last_login|date:"M j, Y · H:i" }}
+                  {% else %}
+                    Just now
+                  {% endif %}
+                </dd>
+              </div>
+            </dl>
+
+            {% if school.schoolName %}
+              <div class="tdb-profile-card__meta-pill">
+                <i class="fa-solid fa-school"></i>
+                <span>{{ school.schoolName }}</span>
+              </div>
+            {% endif %}
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- PWA Service Worker Registration -->
+  <script>
+  (function() {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register("{% static 'pwa/serviceworker.js' %}")
+        .then(reg => {
+          console.log('[PWA] Service worker registered', reg.scope);
+        })
+        .catch(err => {
+          console.error('[PWA] SW registration failed', err);
+        });
+    }
+  })();
+
+  let deferredPrompt = null;
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    const btn = document.getElementById('pwa-install-btn');
+    if (btn) {
+      btn.style.display = 'inline-flex';
+    }
+  });
+
+  async function triggerPWAInstall() {
+    if (!deferredPrompt) return;
+    deferredPrompt.prompt();
+    const outcome = await deferredPrompt.userChoice;
+    console.log('[PWA] userChoice', outcome);
+    deferredPrompt = null;
+  }
+  </script>
+
+  <!-- Charts: Chart.js CDN and app charts helper -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="{% static 'js/schools/analytics-charts.js' %}"></script>
+  
+  <!-- Bootstrap JS Bundle with Popper (required for dropdowns to work) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <style>
+    @keyframes fadeIn {
+      from {opacity:0; transform: translateY(-5px);}
+      to {opacity:1; transform: translateY(0);}
+    }
+
+    #notif-wrapper .dropdown-menu a {
+      text-decoration: none;
+      display: block;
+      padding: 10px 14px;
+      color: #333;
+    }
+
+    #notif-wrapper .dropdown-menu a:hover {
+      background-color: #f8f9fa;
+    }
+
+    #notif-wrapper #notifList li {
+      list-style: none;
+    }
+  </style>
+  
+  {% block script %}{% endblock %}
+  <script>
+    window.userRole = "{{ request.user.role|default:'' }}";
+  </script>
+  <script>
+    (function() {
+      const sidebar = document.querySelector('.tdb-sidebar');
+      const sidebarBackdrop = document.querySelector('.tdb-sidebar-backdrop');
+      const sidebarToggles = document.querySelectorAll('.tdb-sidebar-toggle, .tdb-topbar-menu');
+      const profileToggle = document.querySelector('.profile-toggle');
+      const profilePanel = document.getElementById('profilePanel');
+      const profileClose = profilePanel?.querySelector('.tdb-profile-card__close');
+      const sidebarButtons = document.querySelectorAll('.sidebar-button');
+      const desktopMq = window.matchMedia('(min-width: 992px)');
+      const mobileProfileMq = window.matchMedia('(max-width: 768px)');
+      const themeToggle = document.getElementById('themeToggle');
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      const themeColors = {
+        dark: '#0d6efd',
+        light: '#d3e6ff'
+      };
+
+      const applyTheme = (theme, options = {}) => {
+        const nextTheme = theme === 'light' ? 'light' : 'dark';
+        const bodyEl = document.body;
+        if (!bodyEl) {
+          return;
+        }
+
+        if (nextTheme === 'light') {
+          bodyEl.setAttribute('data-theme', 'light');
+          themeToggle?.classList.add('is-light');
+          themeToggle?.setAttribute('aria-label', 'Switch to dark theme');
+          themeToggle?.setAttribute('aria-pressed', 'true');
+        } else {
+          bodyEl.removeAttribute('data-theme');
+          themeToggle?.classList.remove('is-light');
+          themeToggle?.setAttribute('aria-label', 'Switch to light theme');
+          themeToggle?.setAttribute('aria-pressed', 'false');
+        }
+
+        if (themeMeta) {
+          themeMeta.setAttribute('content', themeColors[nextTheme] || themeColors.dark);
+        }
+
+        if (!options.skipStorage) {
+          try {
+            localStorage.setItem('ui-theme', nextTheme);
+          } catch (err) {
+            console.warn('Unable to persist theme preference', err);
+          }
+        }
+      };
+
+      let storedTheme = null;
+      try {
+        storedTheme = localStorage.getItem('ui-theme');
+      } catch (err) {
+        console.warn('Theme preference unavailable', err);
+      }
+      applyTheme(storedTheme === 'light' ? 'light' : 'dark', { skipStorage: true });
+
+      themeToggle?.addEventListener('click', () => {
+        const isLight = document.body?.getAttribute('data-theme') === 'light';
+        applyTheme(isLight ? 'dark' : 'light');
+      });
+
+      const setSidebarState = (isOpen) => {
+        if (!sidebar) {
+          return;
+        }
+        const isDesktop = desktopMq.matches;
+        const finalState = isDesktop ? true : Boolean(isOpen);
+        sidebar.classList.toggle('open', finalState);
+        sidebar.setAttribute('aria-hidden', finalState ? 'false' : 'true');
+        sidebarToggles.forEach((toggle) => {
+          toggle.setAttribute('aria-expanded', finalState ? 'true' : 'false');
+        });
+        if (sidebarBackdrop) {
+          sidebarBackdrop.hidden = !(finalState && !isDesktop);
+        }
+        if (document.body) {
+          document.body.classList.toggle('tdb-sidebar-open', finalState && !isDesktop);
+        }
+      };
+
+      const syncSidebarForViewport = () => {
+        setSidebarState(desktopMq.matches);
+      };
+
+      if (sidebarToggles.length) {
+        sidebarToggles.forEach((toggle) => {
+          toggle.addEventListener('click', () => {
+            const shouldOpen = !sidebar?.classList.contains('open');
+            setSidebarState(shouldOpen);
+          });
+        });
+      }
+
+      sidebarBackdrop?.addEventListener('click', () => {
+        if (!desktopMq.matches) {
+          setSidebarState(false);
+        }
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !desktopMq.matches) {
+          setSidebarState(false);
+        }
+      });
+
+      syncSidebarForViewport();
+      if (typeof desktopMq.addEventListener === 'function') {
+        desktopMq.addEventListener('change', syncSidebarForViewport);
+      } else if (typeof desktopMq.addListener === 'function') {
+        desktopMq.addListener(syncSidebarForViewport);
+      }
+
+      const syncProfileViewport = () => {
+        if (!profilePanel || profilePanel.hidden) {
+          document.body?.classList.remove('tdb-profile-open');
+          return;
+        }
+        if (mobileProfileMq.matches) {
+          document.body?.classList.add('tdb-profile-open');
+        } else {
+          document.body?.classList.remove('tdb-profile-open');
+        }
+      };
+
+      const hideProfile = () => {
+        if (!profilePanel) {
+          return;
+        }
+        profilePanel.hidden = true;
+        profilePanel.setAttribute('aria-hidden', 'true');
+        profilePanel.classList.remove('is-open');
+        profileToggle?.setAttribute('aria-expanded', 'false');
+        document.body?.classList.remove('tdb-profile-open');
+        syncProfileViewport();
+      };
+
+      const showProfile = () => {
+        if (!profilePanel) {
+          return;
+        }
+        profilePanel.hidden = false;
+        profilePanel.setAttribute('aria-hidden', 'false');
+        profilePanel.classList.add('is-open');
+        profileToggle?.setAttribute('aria-expanded', 'true');
+        if (mobileProfileMq.matches) {
+          document.body?.classList.add('tdb-profile-open');
+        }
+        syncProfileViewport();
+      };
+
+      sidebarButtons.forEach((button) => {
+        button.addEventListener('click', () => {
+          hideProfile();
+          if (!desktopMq.matches) {
+            setSidebarState(false);
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+      });
+
+      if (profilePanel) {
+        hideProfile();
+      }
+
+      profileToggle?.addEventListener('click', () => {
+        if (profilePanel?.hidden) {
+          showProfile();
+        } else {
+          hideProfile();
+        }
+      });
+
+      profileClose?.addEventListener('click', hideProfile);
+
+      document.addEventListener('click', (event) => {
+        if (!profilePanel || profilePanel.hidden) {
+          return;
+        }
+        if (profilePanel.contains(event.target) || profileToggle?.contains(event.target)) {
+          return;
+        }
+        hideProfile();
+      });
+
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && !profilePanel?.hidden) {
+          hideProfile();
+        }
+      });
+
+      const attachProfileViewportListeners = () => {
+        if (typeof mobileProfileMq.addEventListener === 'function') {
+          mobileProfileMq.addEventListener('change', syncProfileViewport);
+        } else if (typeof mobileProfileMq.addListener === 'function') {
+          mobileProfileMq.addListener(syncProfileViewport);
+        }
+      };
+
+      attachProfileViewportListeners();
+      syncProfileViewport();
+      
+      // Notification System
+      function getCSRFToken() {
+        const name = "csrftoken=";
+        const cookies = document.cookie.split(";").map(c=>c.trim());
+        for (const c of cookies) if (c.startsWith(name)) return c.substring(name.length);
+        return "";
+      }
+
+      async function loadNotifications() {
+        try {
+          const resp = await fetch("/api/notifications/", {credentials: "include"});
+          if (!resp.ok) return;
+          const data = await resp.json();
+          const badge = document.getElementById("notifBadge");
+          if (badge) {
+            if (data.unread_count > 0) {
+              badge.style.display = "inline-flex";
+              badge.textContent = data.unread_count;
+            } else {
+              badge.style.display = "none";
+            }
+          }
+
+          const list = document.getElementById("notifList");
+          if (!list) return;
+          list.innerHTML = "";
+
+          if (!Array.isArray(data.notifications) || data.notifications.length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "notif-menu__empty";
+            empty.innerHTML = `<i class="fa-regular fa-bell-slash"></i><span>No notifications yet.</span>`;
+            list.appendChild(empty);
+            return;
+          }
+
+          data.notifications.forEach(n => {
+            const item = document.createElement("li");
+            item.className = "notif-menu__item";
+            const timestamp = new Date(n.created_at).toLocaleString();
+            item.innerHTML = `
+              <a href="#" class="notif-menu__link" onclick="event.preventDefault(); this.closest('.notif-menu').classList.remove('is-open');">
+                <span class="notif-menu__message"${n.is_read ? ' style="opacity:0.65;"' : ''}>${n.message}</span>
+                <span class="notif-menu__time">${timestamp}</span>
+              </a>`;
+            list.appendChild(item);
+          });
+        } catch(e){console.error("Notification load failed", e);}
+      }
+
+      async function clearNotifications() {
+        try {
+          await fetch("/api/notifications/clear/", {
+            method: "POST",
+            headers: {"Content-Type":"application/json",
+            "X-CSRFToken":getCSRFToken()},
+            credentials: "include"
+          });
+          loadNotifications();
+        } catch(e){console.error("Notification clear failed", e);}
+      }
+
+      // Initialize notification system
+      document.addEventListener("DOMContentLoaded", () => {
+        loadNotifications();
+        setInterval(loadNotifications, 10000);
+        const clearBtn = document.getElementById("clearNotifBtn");
+        if (clearBtn) {
+          clearBtn.addEventListener("click", e => {
+            e.preventDefault();
+            clearNotifications();
+          });
+        }
+
+        const notifToggle = document.getElementById("notifBell");
+        const notifMenu = document.getElementById("notifDropdown");
+        const notifWrapper = document.getElementById("notif-wrapper");
+
+        const closeNotifMenu = () => {
+          if (!notifMenu || !notifToggle) return;
+          notifMenu.classList.remove("is-open");
+          notifMenu.setAttribute("aria-hidden", "true");
+          notifToggle.setAttribute("aria-expanded", "false");
+          notifToggle.classList.remove("is-active");
+        };
+
+        if (notifToggle && notifMenu) {
+          notifToggle.addEventListener("click", (evt) => {
+            evt.preventDefault();
+            const willOpen = !notifMenu.classList.contains("is-open");
+            if (willOpen) {
+              notifMenu.classList.add("is-open");
+              notifMenu.setAttribute("aria-hidden", "false");
+              notifToggle.setAttribute("aria-expanded", "true");
+              notifToggle.classList.add("is-active");
+            } else {
+              closeNotifMenu();
+            }
+          });
+
+          document.addEventListener("click", (evt) => {
+            if (notifWrapper && !notifWrapper.contains(evt.target)) {
+              closeNotifMenu();
+            }
+          });
+
+          document.addEventListener("keydown", (evt) => {
+            if (evt.key === "Escape") {
+              closeNotifMenu();
+            }
+          });
+        }
+      });
+    })();
+  </script>
+</body>
+</html>

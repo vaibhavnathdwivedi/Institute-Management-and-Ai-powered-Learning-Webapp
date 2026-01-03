@@ -1,0 +1,20 @@
+{% extends "admin/change_form.html" %}
+{% block extrahead %}
+{{ block.super }}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  const select = document.getElementById('id_question_type');
+  const optionFields = ['id_option_a','id_option_b','id_option_c','id_option_d']
+    .map(id => document.getElementById(id)?.closest('.form-row') || document.getElementById(id))
+    .filter(Boolean);
+  function toggleOptions() {
+    const isNumeric = select.value === 'NUMERICAL TYPE';
+    optionFields.forEach(el => el.style.display = isNumeric ? 'none' : '');
+  }
+  if (select) {
+    select.addEventListener('change', toggleOptions);
+    toggleOptions();
+  }
+});
+</script>
+{% endblock %}

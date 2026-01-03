@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Add Student</title>
+</head>
+<body>
+    <h1>Test Add Student Form</h1>
+    
+    <form id="addStudentForm">
+        <div>
+            <label>Name:</label>
+            <input type="text" name="name" value="Test Student" required />
+        </div>
+        <div>
+            <label>Email:</label>
+            <input type="email" name="email" value="test@student.com" required />
+        </div>
+        <div>
+            <label>Phone:</label>
+            <input type="text" name="phone" value="1234567890" required />
+        </div>
+        <div>
+            <label>Gender:</label>
+            <input type="radio" name="gender" value="m" checked /> Male
+            <input type="radio" name="gender" value="f" /> Female
+            <input type="radio" name="gender" value="o" /> Other
+        </div>
+        <div>
+            <label>Class:</label>
+            <input type="text" name="class" value="5" required />
+        </div>
+        <div>
+            <label>Teacher's Email:</label>
+            <input type="email" name="teacher_email" value="" required />
+        </div>
+        <div>
+            <label>Date of Birth:</label>
+            <input type="date" name="dob" value="2010-01-01" required />
+        </div>
+        <button type="submit">Add Student</button>
+    </form>
+
+    <script>
+        document.getElementById('addStudentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(e.target);
+            
+            const studentData = {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                phoneno: parseInt(formData.get('phone')),
+                gender: formData.get('gender'),
+                standard: parseInt(formData.get('class')),
+                teacher_email: formData.get('teacher_email'),
+                dob: formData.get('dob')
+            };
+            
+            console.log('Form data:', {
+                name: formData.get('name'),
+                email: formData.get('email'),
+                phone: formData.get('phone'),
+                gender: formData.get('gender'),
+                class: formData.get('class'),
+                teacher_email: formData.get('teacher_email'),
+                dob: formData.get('dob')
+            });
+            
+            console.log('Student data to send:', studentData);
+            
+            try {
+                const response = await fetch('/schools/api/add_student', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(studentData)
+                });
+                
+                const result = await response.json();
+                console.log('Response:', result);
+                alert(JSON.stringify(result));
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error: ' + error.message);
+            }
+        });
+    </script>
+</body>
+</html>
